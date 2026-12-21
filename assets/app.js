@@ -36,14 +36,19 @@
       instagram: soc.instagram,
       whatsapp: wa ? ('https://wa.me/'+wa) : ''
     };
-    var any = false;
+    /* الأربعة ظاهرين دايماً: اللي لينكه فاضي بيقول «قريبًا» */
     document.querySelectorAll('#socialRow [data-soc]').forEach(function(el){
-      var u = map[el.getAttribute('data-soc')];
-      if(u && String(u).trim()){ el.href = u; el.hidden = false; any = true; }
-      else { el.hidden = true; }
+      var u = String(map[el.getAttribute('data-soc')] || '').trim();
+      el.hidden = false;
+      if(u){
+        el.href = u; el.target = '_blank'; el.setAttribute('rel','noopener');
+        el.dataset.soon = ''; el.removeAttribute('aria-disabled');
+      } else {
+        el.removeAttribute('href'); el.dataset.soon = '1'; el.setAttribute('aria-disabled','true');
+      }
     });
     var row = document.getElementById('socialRow');
-    if(row) row.hidden = !any;
+    if(row) row.hidden = false;
   }
 
   /* ---------- render ---------- */
@@ -65,14 +70,23 @@
     var list = filtered();
     if(!list.length){ $('#grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div>مفيش نتايج للبحث ده</div>'; return; }
     $('#grid').innerHTML = list.map(function(p){
-      var ph = (p.ph&&p.ph[0]) ? '<img loading="lazy" src="'+esc(p.ph[0])+'" alt="'+esc(p.n)+'">' : '';
-      var cnt = (p.ph&&p.ph.length>1) ? '<span class="cnt">'+p.ph.length+' صور</span>' : '';
+      var has = !!(p.ph&&p.ph[0]);
+      var tgl = p.post ? ('https://t.me/'+(S.channel||'M2ks1662017')+'/'+p.post) : '';
+      var ph, tag='article';
+      if(has){
+        ph = '<img loading="lazy" src="'+esc(p.ph[0])+'" alt="'+esc(p.n)+'">';
+        if(p.ph.length>1) ph += '<span class="cnt">'+p.ph.length+' صور</span>';
+      } else {
+        tag='a';
+        ph = '<img class="mk" src="logo.png" alt=""><span class="pxt">شوف الصورة على تليجرام</span>';
+      }
       var pr = p.p!=null ? money(p.p)+' <small>قطاعي</small>' : '<span class="ask">اسأل عن السعر</span>';
-      return '<article class="card" data-id="'+esc(p.id)+'">'
-        + '<div class="ph">'+ph+cnt+'</div>'
+      var open = has ? '' : ' href="'+esc(tgl)+'" target="_blank" rel="noopener"';
+      return '<'+tag+' class="card'+(has?'':' tg')+'" data-id="'+esc(p.id)+'"'+open+'>'
+        + '<div class="ph'+(has?'':' phx')+'">'+ph+'</div>'
         + '<div class="body"><div class="nm">'+esc(p.n)+'</div><div class="ct">'+esc(p.c)+'</div>'
         + '<div class="row"><div class="pr">'+pr+'</div><button class="add" data-add="'+esc(p.id)+'" aria-label="أضف">+</button></div>'
-        + '</div></article>';
+        + '</div></'+tag+'>';
     }).join('');
   }
   function render(){ chips(); grid(); }
@@ -84,6 +98,7 @@
     state.cur = p; state.qty = 1;
     $('#pTitle').textContent = p.n;
     var imgs = (p.ph||[]).map(function(src,i){ return '<img src="'+esc(src)+'" alt="'+esc(p.n)+' '+(i+1)+'" data-zoom="'+i+'">'; }).join('');
+    if(!imgs) imgs = '<div class="phx in"><img class="mk" src="logo.png" alt=""><a class="pxt" href="'+esc('https://t.me/'+(S.channel||'M2ks1662017')+'/'+(p.post||''))+'" target="_blank" rel="noopener">شوف الصورة على تليجرام</a></div>';
     var dots = (p.ph||[]).length>1 ? '<div class="dots">'+(p.ph.map(function(_,i){return '<i class="'+(i===0?'on':'')+'"></i>'}).join(''))+'</div>' : '';
     $('#pBody').innerHTML =
       '<div class="gal"><div class="tr" id="galTr">'+imgs+'</div>'+dots+'</div>'
@@ -131,7 +146,8 @@
     $('#fab').classList.toggle('on', n>0); $('#fabCount').textContent = n;
     var hasAsk = items.some(function(i){ return i.p.p==null; });
     $('#cartBody').innerHTML = items.length ? items.map(function(i){
-      return '<div class="citem"><img src="'+esc((i.p.ph||[])[0]||'')+'" alt="">'
+      var th = (i.p.ph&&i.p.ph[0]) ? '<img src="'+esc(i.p.ph[0])+'" alt="">' : '<img class="mk" src="logo.png" alt="">';
+      return '<div class="citem">'+th
         + '<div><div class="n">'+esc(i.p.n)+'</div><div class="p">'+(i.p.p!=null?money(i.p.p):'اسأل عن السعر')+'</div></div>'
         + '<div class="sp"></div>'
         + '<div class="qmini"><button data-m="'+esc(i.p.id)+'">−</button><b>'+i.q+'</b><button data-p="'+esc(i.p.id)+'">+</button></div></div>';
@@ -168,6 +184,7 @@
     L.push('----------------------');
     items.forEach(function(i){
       L.push('• '+i.p.n+' × '+i.q+' — '+(i.p.p!=null? money(i.p.p*i.q) : 'السعر على واتساب'));
+      if(i.p.post) L.push('   صورة القطعة: https://t.me/'+(S.channel||'M2ks1662017')+'/'+i.p.post);
     });
     L.push('----------------------');
     L.push('الإجمالي: '+money(cartTotal()));
@@ -189,14 +206,16 @@
   /* ---------- events ---------- */
   document.addEventListener('click', function(e){
     var t = e.target;
+    var soc = t.closest('#socialRow [data-soc]');
+    if(soc && soc.dataset.soon){ e.preventDefault(); toast('قريبًا'); return; }
     if(t.id==='vClose' || t.id==='viewer'){ closeViewer(); return; }
     if(t.closest('[data-close]')) { backOrClose(); return; }
     var chip = t.closest('.chip');
     if(chip){ state.cat = chip.dataset.cat; render(); return; }
     var add = t.closest('[data-add]');
-    if(add){ e.stopPropagation(); addToCart(add.dataset.add,1); return; }
+    if(add){ if(add.closest('a.card')) e.preventDefault(); e.stopPropagation(); addToCart(add.dataset.add,1); return; }
     var card = t.closest('.card');
-    if(card){ openProduct(card.dataset.id); return; }
+    if(card){ if(card.tagName==='A'){ return; } openProduct(card.dataset.id); return; }
     var mi = t.closest('[data-m]'), pl = t.closest('[data-p]');
     if(mi){ var id=mi.dataset.m; state.cart[id]--; if(state.cart[id]<=0) delete state.cart[id]; save('wk_cart_v1',state.cart); paintCart(); return; }
     if(pl){ var id2=pl.dataset.p; state.cart[id2]++; save('wk_cart_v1',state.cart); paintCart(); return; }
