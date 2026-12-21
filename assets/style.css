@@ -171,3 +171,16 @@ a.postlink{color:#8a6a3a;text-decoration:underline;font-weight:700}
 .arow .t a.postlink{font-size:11px}
 
 [hidden]{display:none!important}
+
+/* عروض الشهر */
+.offer{margin:14px 0 4px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#2b2620,#4a3f31 60%,#6b543a);color:#f7f1e6;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.offer .obimg img{width:100%;display:block;max-height:190px;object-fit:cover}
+.offer .obbody{padding:13px 14px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.offer .obbody b{font-size:16px;font-weight:800;letter-spacing:.2px}
+.offer .obbody span{font-size:12.5px;line-height:1.55;color:#eadfcd}
+.offer .obbody em{align-self:flex-start;font-style:normal;font-size:11.5px;font-weight:800;color:#2b2620;background:var(--gold);border-radius:999px;padding:2px 9px}
+.offer .obbtn{align-self:stretch;margin-top:4px;border:0;border-radius:12px;padding:11px;background:var(--gold);color:#231f1b;font-weight:800;font-size:13.5px;font-family:inherit}
+.offer .obbtn:active{transform:scale(.99)}
+.chip.off{background:#f6efe2;border-color:#e6dccb;color:#8a6a3a;font-weight:800}
+s.was{color:#a99e8d;font-weight:600;font-size:11px}
+.citem .p s.was{font-size:10.5px}
