@@ -154,3 +154,15 @@ footer .adm{display:block;margin-top:14px;font-size:11px;color:#b3aa9c}
 @media(max-width:380px){ .social .soc{width:38px;height:38px} }
 
 .social .soc[hidden]{display:none!important}
+
+/* بطاقة بدون صورة موثّقة: شعار المحل + رابط بوست تليجرام */
+a.card{text-decoration:none;color:inherit}
+.card .ph.phx{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:linear-gradient(160deg,#f8f4ed,#efe7da);padding:10px}
+.card .ph.phx img.mk{width:52%;height:auto;max-height:44%;object-fit:contain;opacity:.5;transition:none}
+.card .ph.phx .pxt{font-size:11px;font-weight:700;color:#8a6a3a;background:#fff;border:1px solid #e6dccb;border-radius:999px;padding:4px 9px;text-align:center;line-height:1.25;text-decoration:none}
+.card:active .ph.phx img.mk{transform:none}
+.phx.in{aspect-ratio:1/1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(160deg,#f8f4ed,#efe7da)}
+.phx.in img.mk{width:46%;object-fit:contain;opacity:.5}
+.phx.in .pxt{font-size:12.5px;font-weight:700;color:#8a6a3a;background:#fff;border:1px solid #e6dccb;border-radius:999px;padding:7px 13px;text-decoration:none}
+.citem img.mk{object-fit:contain;background:#f1ece4;padding:7px}
+.badge2{display:inline-block;font-size:10.5px;font-weight:700;color:#8a6a3a;background:#f6efe2;border:1px solid #e6dccb;border-radius:999px;padding:1px 7px;margin-inline-start:5px}
