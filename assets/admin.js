@@ -11,6 +11,17 @@
   function retail(w){ return Math.round((w*(S.markup||0.15)+w)/5)*5 }
 
   function cloud(path){ return S.cloud ? S.cloud+(S.cloud.indexOf('?')>-1?'&':'?')+path : ''; }
+  var GH = (S.gh||{});
+  function ghToken(){ return localStorage.getItem('wk_gh_token')||''; }
+  function b64utf8(str){ var bytes=new TextEncoder().encode(str); var bin=''; for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]); return btoa(bin); }
+  function ghHeaders(){ return {'Authorization':'token '+ghToken(),'Accept':'application/vnd.github+json'}; }
+  function ghGet(path){ return fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+path+'?ref='+GH.branch,{headers:ghHeaders()}).then(function(r){ return r.ok? r.json(): null; }); }
+  function ghPut(path,contentB64,message,sha){
+    var body={message:message,content:contentB64,branch:GH.branch};
+    if(sha) body.sha=sha;
+    return fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+path,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},ghHeaders()),body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,status:r.status,j:j}; }); });
+  }
   function api(body){
     if(!S.cloud) return Promise.reject('no-cloud');
     return fetch(S.cloud,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json()});
@@ -71,7 +82,9 @@
     $('#setName').value = st.data.shop.name || S.name || '';
     $('#setAddr').value = st.data.shop.addr || S.addr || '';
     $('#setCode').value = S.code || '4471';
-    $('#cloudState').textContent = S.cloud ? 'النشر متصل ✓ — أي تعديل بيوصل للمتجر على طول.' : 'النشر مش متوصل لسه: التعديلات محفوظة على الموبايل ده بس. اضغط «تنزيل نسخة» وابعت الملف.';
+    var t=ghToken();
+    $('#setToken').value = t;
+    $('#tokenState').textContent = t ? 'الرمز محفوظ على الموبايل ده ✓ — النشر شغال.' : 'لسه مفيش رمز. التعديلات بتتحفظ على الموبايل بس ومش بتنزل المتجر.';
   }
 
   /* ---------- editor ---------- */
@@ -129,10 +142,11 @@
     var p=st.editing; p.ph=p.ph||[];
     var seq=files.reduce(function(pr,f){return pr.then(function(){
       return compress(f).then(function(o){
-        if(S.cloud){
-          return api({code:localStorage.getItem(LSCODE),action:'upload',name:'p'+Date.now()+'.jpg',mime:'image/jpeg',b64:o.b64})
-            .then(function(r){ if(r&&r.url) p.ph.push(r.url); })
-            .catch(function(){ p.ph.push(o.dataUrl); });
+        if(ghToken()){
+          var fn='img/'+(p.id||('n'+Date.now().toString(36)))+'_'+Date.now()+'.jpg';
+          return ghPut(fn,o.b64,'صورة '+fn,null).then(function(r){
+            if(r&&r.ok){ p.ph.push(fn); } else { p.ph.push(o.dataUrl); toast('الصورة اتحفظت محلياً بس'); }
+          });
         } else { p.ph.push(o.dataUrl); }
       });
     })},Promise.resolve());
@@ -158,11 +172,17 @@
       products:st.data.products.map(function(p){ return {id:p.id,n:p.n,c:p.c,p:p.p,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s} }) };
   }
   function publish(){
-    if(!S.cloud){ exportData(); toast('نزّلنا نسخة — ابعتها عشان تتنشر'); return; }
+    if(!ghToken()){ toast('افتح الإعدادات وحط رمز النشر الأول'); return; }
     toast('جاري النشر…');
-    api({code:localStorage.getItem(LSCODE),action:'save',data:publicData()}).then(function(r){
-      if(r&&r.ok){ toast('تم النشر ✓ المتجر اتحدّث'); } else { toast('فشل النشر: '+(r&&r.error||'')); }
-    }).catch(function(){ toast('مش قادر أوصل للسيرفر'); });
+    var data=b64utf8(JSON.stringify(publicData()));
+    ghGet('data.json').then(function(ex){
+      var sha=ex&&ex.sha?ex.sha:null;
+      return ghPut('data.json',data,'تحديث المتجر '+new Date().toISOString(),sha);
+    }).then(function(res){
+      if(res&&res.ok){ toast('اتنشر ✓ المتجر هيتحدّث خلال دقيقة'); }
+      else if(res&&res.status===401){ toast('الرمز غلط أو منتهي'); }
+      else { toast('فشل النشر: '+((res&&res.j&&res.j.message)||'')); }
+    }).catch(function(){ toast('مش قادر أوصل لجيت هاب'); });
   }
   function exportData(){
     var blob=new Blob([JSON.stringify(publicData(),null,1)],{type:'application/json'});
@@ -203,6 +223,14 @@
     persist(); toast('اتحفظ ✓');
   };
   $('#publish').onclick=publish; $('#publish2').onclick=publish;
+  $('#saveToken').onclick=function(){
+    var v=$('#setToken').value.trim();
+    if(!v){ toast('الصق الرمز الأول'); return; }
+    localStorage.setItem('wk_gh_token',v);
+    $('#tokenState').textContent='الرمز محفوظ على الموبايل ده ✓ — النشر شغال.';
+    toast('اتحفظ الرمز ✓');
+  };
+  $('#clearToken').onclick=function(){ localStorage.removeItem('wk_gh_token'); $('#setToken').value=''; $('#tokenState').textContent='الرمز اتشال.'; toast('اتشال'); };
   $('#exportBtn').onclick=exportData;
   $('#importFile').onchange=function(e){
     var f=e.target.files[0]; if(!f) return;

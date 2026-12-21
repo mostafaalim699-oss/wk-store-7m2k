@@ -8,5 +8,6 @@ window.SHOP = {
   code: '4471',            /* كود لوحة الإدارة */
   markup: 0.15,            /* هامش القطاعي فوق سعر الجملة */
   /* رابط النشر السحابي (Google Apps Script) — يُضاف بعد التجهيز */
-  cloud: ''
+  cloud: '',
+  gh: { owner:'mostafaalim699-oss', repo:'wk-store-7m2k', branch:'main' }
 };

@@ -78,7 +78,15 @@ body{background:#f4efe7}
     </div>
     <div class="form">
       <h3>النشر</h3>
-      <p class="hint" id="cloudState"></p>
+      <div class="f"><label>رمز النشر (GitHub) — بيتخزن على الموبايل ده بس</label>
+        <input id="setToken" type="password" placeholder="github_pat_…" autocomplete="off">
+        <div class="hint" id="tokenState" style="margin-top:6px"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn ghost" id="saveToken" style="flex:1;padding:11px">حفظ الرمز</button>
+          <button class="btn ghost" id="clearToken" style="flex:0 0 auto;padding:11px 16px">مسح</button>
+        </div>
+      </div>
+      <p class="hint">إزاي تجيب الرمز (مرة واحدة بس): افتح github.com من الموبايل → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token → Repository access: Only select repositories → اختار wk-store-7m2k → Permissions → Contents: Read and write → Generate token → انسخ الرمز والصقه فوق.</p>
       <button class="btn gold" id="publish" style="width:100%;margin-top:8px">نشر التغييرات للمتجر</button>
       <button class="btn ghost" id="exportBtn" style="width:100%;margin-top:8px">تنزيل نسخة من البيانات</button>
       <label class="btn ghost" style="width:100%;margin-top:8px;display:flex">استيراد نسخة<input type="file" id="importFile" accept="application/json" hidden></label>
