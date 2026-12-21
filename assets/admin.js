@@ -62,9 +62,14 @@
     fetch(cloud('action=admin&code='+(localStorage.getItem(LSCODE)||'')),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
       if(d&&d.error==='code'){ localStorage.removeItem(LSCODE); $('#gate').hidden=false; $('#app').hidden=true; $('#bar').hidden=true; return; }
       if(!d||!d.products) return;
-      var cur=JSON.stringify(st.data.products);
+      var cur=JSON.stringify(st.data.products)+'|'+JSON.stringify((st.data.shop||{}).offers||[]);
       var fresh=(d.products||[]).map(function(p){return {id:p.id,n:p.n,c:p.c,p:p.p,w:p.w==null?null:p.w,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s,post:p.post||null}});
-      if(JSON.stringify(fresh)!==cur){ st.data.products=fresh; st.data.cats=d.cats||st.data.cats; st.data.hidden=d.hidden||[]; renderAll(); }
+      var freshOffers=(d.shop&&d.shop.offers)||[];
+      if(JSON.stringify(fresh)+'|'+JSON.stringify(freshOffers)!==cur){
+        st.data.products=fresh; st.data.cats=d.cats||st.data.cats; st.data.hidden=d.hidden||[];
+        st.data.shop=st.data.shop||{}; st.data.shop.offers=freshOffers;
+        renderAll();
+      }
     }).catch(function(){});
   }
 
