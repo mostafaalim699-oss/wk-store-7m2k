@@ -172,6 +172,7 @@
       products:st.data.products.map(function(p){ return {id:p.id,n:p.n,c:p.c,p:p.p,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s} }) };
   }
   function publish(){
+    if(S.cloud){ cloudPublish(); return; }
     if(!ghToken()){ toast('افتح الإعدادات وحط رمز النشر الأول'); return; }
     toast('جاري النشر…');
     var data=b64utf8(JSON.stringify(publicData()));
@@ -183,6 +184,13 @@
       else if(res&&res.status===401){ toast('الرمز غلط أو منتهي'); }
       else { toast('فشل النشر: '+((res&&res.j&&res.j.message)||'')); }
     }).catch(function(){ toast('مش قادر أوصل لجيت هاب'); });
+  }
+  function cloudPublish(){
+    toast('جاري النشر…');
+    fetch(S.cloud,{method:'POST',body:JSON.stringify({code:localStorage.getItem(LSCODE)||S.code,action:'save',data:publicData()}),headers:{'Content-Type':'text/plain;charset=utf-8'}})
+      .then(function(r){return r.json()})
+      .then(function(j){ if(j&&j.ok){ toast('اتنشر ✓ المتجر هيتحدّث في ثانية'); } else { toast('فشل النشر: '+((j&&j.error)||'')); } })
+      .catch(function(){ toast('مش قادر أوصل للسيرفر'); });
   }
   function exportData(){
     var blob=new Blob([JSON.stringify(publicData(),null,1)],{type:'application/json'});

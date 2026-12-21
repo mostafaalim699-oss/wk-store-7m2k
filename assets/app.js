@@ -10,14 +10,14 @@
 
   /* ---------- data ---------- */
   function loadData(){
-    var cached = load('wk_data_v1', null);
-    var url = (S.cloud ? S.cloud + (S.cloud.indexOf('?')>-1?'&':'?') + 'action=data' : 'data.json');
+    /* 1) بيانات المتجر المحفوظة (سريعة) 2) ثم أحدث نسخة من الشيت/الخدمة */
+    var base = fetch('data.json',{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){ return load('wk_data_v1',null); });
+    base.then(function(d){ if(d&&d.products&&d.products.length){ state.data=d; render(); paintCart(); } }).catch(function(){});
+    var url = (S.cloud ? S.cloud + (S.cloud.indexOf('?')>-1?'&':'?') + 'action=data' : '');
+    if(!url) return base;
     return fetch(url,{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
       .then(function(d){ if(!d||!d.products||!d.products.length) throw 0; save('wk_data_v1',d); return d; })
-      .catch(function(){
-        if(cached) return cached;
-        return fetch('data.json').then(function(r){return r.json()});
-      });
+      .catch(function(){ return base; });
   }
 
   /* ---------- render ---------- */
