@@ -79,6 +79,11 @@
   }
   function renderSettings(){
     $('#setWa').value = st.data.shop.wa || S.wa || '';
+    var so = st.data.shop.social || S.social || {};
+    $('#setFb').value = so.facebook || '';
+    $('#setTt').value = so.tiktok || '';
+    $('#setIg').value = so.instagram || '';
+    $('#setWa2').value = so.whatsapp || st.data.shop.wa || S.wa || '';
     $('#setName').value = st.data.shop.name || S.name || '';
     $('#setAddr').value = st.data.shop.addr || S.addr || '';
     $('#setCode').value = S.code || '4471';
@@ -227,6 +232,12 @@
     st.data.shop.wa=$('#setWa').value.replace(/\D/g,'');
     st.data.shop.name=$('#setName').value.trim();
     st.data.shop.addr=$('#setAddr').value.trim();
+    st.data.shop.social = {
+      facebook: $('#setFb').value.trim(),
+      tiktok: $('#setTt').value.trim(),
+      instagram: $('#setIg').value.trim(),
+      whatsapp: $('#setWa2').value.trim()
+    };
     var c=$('#setCode').value.trim(); if(c) { S.code=c; localStorage.setItem(LSCODE,c); }
     persist(); toast('اتحفظ ✓');
   };

@@ -18,12 +18,32 @@
   /* ---------- data ---------- */
   function loadData(){
     var base = fetch('data.json',{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){ return load('wk_data_v1',null); });
-    base.then(function(d){ if(d&&d.products&&d.products.length){ state.data=d; render(); paintCart(); } }).catch(function(){});
+    base.then(function(d){ if(d&&d.products&&d.products.length){ state.data=d; render(); paintCart(); renderSocial(d.shop); } }).catch(function(){});
     var url = (S.cloud ? S.cloud + (S.cloud.indexOf('?')>-1?'&':'?') + 'action=data' : '');
     if(!url) return base;
     return fetch(url,{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
       .then(function(d){ if(!d||!d.products||!d.products.length) throw 0; save('wk_data_v1',d); return d; })
       .catch(function(){ return base; });
+  }
+
+
+  function renderSocial(shop){
+    var soc = (shop && shop.social) || S.social || {};
+    var wa = (shop && shop.wa) || S.wa || '';
+    var map = {
+      facebook: soc.facebook,
+      tiktok: soc.tiktok,
+      instagram: soc.instagram,
+      whatsapp: wa ? ('https://wa.me/'+wa) : ''
+    };
+    var any = false;
+    document.querySelectorAll('#socialRow [data-soc]').forEach(function(el){
+      var u = map[el.getAttribute('data-soc')];
+      if(u && String(u).trim()){ el.href = u; el.hidden = false; any = true; }
+      else { el.hidden = true; }
+    });
+    var row = document.getElementById('socialRow');
+    if(row) row.hidden = !any;
   }
 
   /* ---------- render ---------- */
@@ -210,6 +230,7 @@
   var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if(isIOS && !standalone && $('#iosHint')) $('#iosHint').hidden = false;
 
-  loadData().then(function(d){ state.data = d; render(); paintCart(); })
+  renderSocial((window.SHOP||{}));
+  loadData().then(function(d){ state.data = d; render(); paintCart(); renderSocial(d.shop); })
     .catch(function(){ $('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">مش قادر أحمّل المنتجات، جرّبي تحديث الصفحة</div>'; });
 })();

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إدارة المتجر">
 <meta name="theme-color" content="#231f1b">
-<link rel="stylesheet" href="assets/style.css?v=3">
+<link rel="stylesheet" href="assets/style.css?v=4">
 <style>
 body{background:#f4efe7}
 .adm{padding:16px 14px 120px;max-width:760px;margin:0 auto}
@@ -76,6 +76,11 @@ body{background:#f4efe7}
     <div class="form">
       <h3>إعدادات المتجر</h3>
       <div class="f"><label>رقم واتساب الطلبات</label><input id="setWa"></div>
+      <div class="f"><label>فيسبوك</label><input id="setFb" placeholder="https://facebook.com/…" dir="ltr"></div>
+      <div class="f"><label>تيك توك</label><input id="setTt" placeholder="https://tiktok.com/@…" dir="ltr"></div>
+      <div class="f"><label>انستجرام</label><input id="setIg" placeholder="https://instagram.com/…" dir="ltr"></div>
+      <div class="f"><label>واتساب (رقم الطلبات)</label><input id="setWa2" placeholder="2012…" dir="ltr"></div>
+      <p class="hint">حط لينك كل صفحة في الخانة بتاعتها. أي خانة تسيبها فاضية، الأيقونة بتاعتها مش هتظهر للعميل خالص.</p>
       <div class="f"><label>اسم المحل</label><input id="setName"></div>
       <div class="f"><label>العنوان</label><input id="setAddr"></div>
       <div class="f"><label>كود اللوحة</label><input id="setCode"></div>
@@ -103,8 +108,8 @@ body{background:#f4efe7}
   <a class="btn ghost" href="index.html" style="flex:0 0 auto;padding:14px 16px">المتجر</a>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/config.js?v=3"></script>
-<script src="assets/admin.js?v=3"></script>
+<script src="assets/config.js?v=4"></script>
+<script src="assets/admin.js?v=4"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 </body>
 </html>
