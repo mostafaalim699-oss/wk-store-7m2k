@@ -191,8 +191,7 @@ s.was{color:#a99e8d;font-weight:600;font-size:11px}
 .obtrack::-webkit-scrollbar{display:none}
 .obslide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
 .obfit{position:relative;width:100%;aspect-ratio:16/9;max-height:240px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1a1713}
-.obbg{position:absolute;inset:-14%;background-size:cover;background-position:center;filter:blur(20px) brightness(.5) saturate(1.15);transform:scale(1.15);pointer-events:none}
-.obfit img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.obfit img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center;display:block;pointer-events:none}
 .obdots{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;justify-content:center;pointer-events:none}
 .obdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:width .2s,background .2s}
 .obdots i.on{width:16px;border-radius:3px;background:#fff}
