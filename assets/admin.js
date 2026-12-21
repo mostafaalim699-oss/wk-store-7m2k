@@ -69,7 +69,7 @@
       return '<div class="arow" data-id="'+esc(p.id)+'">'
         + th
         +'<div class="t"><b>'+esc(p.n)+(p.ph&&p.ph[0]?'':' <span class="badge2">محتاج صورة</span>')+'</b><span>'+esc(p.c)+' • '+money(p.p)+(p.w?(' • جملة '+money(p.w)):'')+(p.s===0?' • <span class="pill">خلص</span>':'')+(p.post?' • <a class="postlink" href="https://t.me/'+esc(S.channel||'M2ks1662017')+'/'+p.post+'" target="_blank" rel="noopener">البوست</a>':'')+'</span></div>'
-        +'<button class="e" data-edit="'+esc(p.id)+'">✎</button></div>';
+        +'<button class="e" data-edit="'+esc(p.id)+'" aria-label="تعديل"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16v4z"/></svg></button></div>';
     }).join('') : '<div class="empty">مفيش منتجات</div>';
     var need = st.data.products.filter(function(p){ return !(p.ph&&p.ph[0]) }).length;
     if(need) $('#plist').innerHTML = '<div class="hint" id="needPh" style="margin:0 0 10px">'+need+' منتج لسه محتاج صورة — دوس على المنتج وأضف صورته من الجاليري.</div>' + $('#plist').innerHTML;
