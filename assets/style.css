@@ -126,3 +126,9 @@ footer .adm{display:block;margin-top:14px;font-size:11px;color:#b3aa9c}
 .fab{position:fixed;left:14px;bottom:16px;z-index:45;background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;display:none;align-items:center;gap:8px;box-shadow:0 10px 26px rgba(35,31,27,.28);font-weight:700;font-size:13px}
 .fab.on{display:flex}
 .fab .b{background:var(--gold);border-radius:8px;min-width:20px;height:20px;display:grid;place-items:center;font-size:11px}
+
+/* desktop: center the sheets instead of full-width */
+@media(min-width:700px){
+  .sheet .pn{max-width:560px;margin:0 auto;border-radius:20px;bottom:16px;max-height:88vh}
+  .sheet.on .pn{transform:translateY(0)}
+}
