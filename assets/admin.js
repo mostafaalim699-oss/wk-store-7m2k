@@ -68,7 +68,7 @@
       var th = (p.ph&&p.ph[0]) ? '<img src="'+esc(p.ph[0])+'" alt="">' : '<img class="mk" src="logo.png" alt="">';
       return '<div class="arow" data-id="'+esc(p.id)+'">'
         + th
-        +'<div class="t"><b>'+esc(p.n)+(p.ph&&p.ph[0]?'':' <span class="badge2">محتاج صورة</span>')+'</b><span>'+esc(p.c)+' • '+money(p.p)+(p.w?(' • جملة '+money(p.w)):'')+(p.s===0?' • <span class="pill">خلص</span>':'')+'</span></div>'
+        +'<div class="t"><b>'+esc(p.n)+(p.ph&&p.ph[0]?'':' <span class="badge2">محتاج صورة</span>')+'</b><span>'+esc(p.c)+' • '+money(p.p)+(p.w?(' • جملة '+money(p.w)):'')+(p.s===0?' • <span class="pill">خلص</span>':'')+(p.post?' • <a class="postlink" href="https://t.me/'+esc(S.channel||'M2ks1662017')+'/'+p.post+'" target="_blank" rel="noopener">البوست</a>':'')+'</span></div>'
         +'<button class="e" data-edit="'+esc(p.id)+'">✎</button></div>';
     }).join('') : '<div class="empty">مفيش منتجات</div>';
     var need = st.data.products.filter(function(p){ return !(p.ph&&p.ph[0]) }).length;
