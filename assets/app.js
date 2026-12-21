@@ -5,6 +5,33 @@
   function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v||d; }catch(e){ return d; } }
   function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
   function money(n){ return n==null? '': '\u2066'+n.toLocaleString('en-US')+' ج.م\u2069'; }
+  /* ---------- عروض ---------- */
+  function todayStr(){ var d=new Date(); var m=d.getMonth()+1, day=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day; }
+  function offerList(){ var s=(state.data&&state.data.shop)||{}; return (s.offers||[]).filter(function(o){return o && o.name;}); }
+  function liveOffer(){
+    var t=todayStr();
+    var list=offerList().filter(function(o){ return o.on!==0 && o.from && o.to && o.from<=t && t<=o.to; });
+    list.sort(function(x,y){ return (y.pct||0)-(x.pct||0); });
+    return list[0]||null;
+  }
+  function inOffer(p, off){
+    if(!off) return false;
+    if(off.ids && off.ids.length && off.ids.indexOf(p.id)>-1) return true;
+    if(off.cats && off.cats.length && off.cats.indexOf(p.c)>-1) return true;
+    return false;
+  }
+  function effPrice(p, off){
+    if(!off || !off.pct || p.p==null || !inOffer(p,off)) return {now:p.p, was:null};
+    var n=Math.round((p.p*(100-off.pct)/100)/5)*5;
+    if(n>=p.p) return {now:p.p, was:null};
+    return {now:n, was:p.p};
+  }
+  function priceHtml(p, off){
+    var e=effPrice(p,off);
+    if(e.now==null) return '<span class="ask">اسأل عن السعر</span>';
+    if(e.was==null) return money(e.now)+' <small>قطاعي</small>';
+    return '<s class="was">'+money(e.was)+'</s> '+money(e.now)+' <small>عرض</small>';
+  }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on')},1800); }
 
@@ -53,15 +80,19 @@
 
   /* ---------- render ---------- */
   function chips(){
-    var c = ['الكل'].concat(state.data.cats||[]);
+    var off=liveOffer();
+    var c = ['الكل'].concat(off?['__offer__']:[]).concat(state.data.cats||[]);
     $('#chips').innerHTML = c.map(function(x){
-      return '<button class="chip'+(x===state.cat?' on':'')+'" data-cat="'+esc(x)+'">'+esc(x)+'</button>';
+      var label = x==='__offer__' ? 'العروض' : x;
+      return '<button class="chip'+(x===state.cat?' on':'')+(x==='__offer__'?' off':'')+'" data-cat="'+esc(x)+'">'+esc(label)+'</button>';
     }).join('');
   }
   function filtered(){
     var q = state.q.trim();
+    var off=liveOffer();
     return state.data.products.filter(function(p){
-      if(state.cat!=='الكل' && p.c!==state.cat) return false;
+      if(state.cat==='__offer__'){ if(!inOffer(p,off)) return false; }
+      else if(state.cat!=='الكل' && p.c!==state.cat) return false;
       if(q && (p.n+' '+p.c).indexOf(q)<0) return false;
       return true;
     });
@@ -78,7 +109,7 @@
       } else {
         ph = '<img class="mk" src="logo.png" alt=""><span class="pxt">الصورة قريبًا</span>';
       }
-      var pr = p.p!=null ? money(p.p)+' <small>قطاعي</small>' : '<span class="ask">اسأل عن السعر</span>';
+      var pr = priceHtml(p, liveOffer());
       return '<article class="card" data-id="'+esc(p.id)+'">'
         + '<div class="ph'+(has?'':' phx')+'">'+ph+'</div>'
         + '<div class="body"><div class="nm">'+esc(p.n)+'</div><div class="ct">'+esc(p.c)+'</div>'
@@ -86,7 +117,19 @@
         + '</div></article>';
     }).join('');
   }
-  function render(){ chips(); grid(); }
+  function renderBanner(){
+    var el=document.getElementById('offerBanner'); if(!el) return;
+    var off=liveOffer();
+    if(!off){ el.hidden=true; el.innerHTML=''; return; }
+    var img = off.img ? '<div class="obimg"><img src="'+esc(off.img)+'" alt="'+esc(off.name)+'"></div>' : '';
+    el.className='offer'+(img?' has':'');
+    el.innerHTML = img + '<div class="obbody"><b>'+esc(off.name)+'</b>'
+      + (off.copy?'<span>'+esc(off.copy)+'</span>':'')
+      + (off.pct?'<em>خصم '+off.pct+'%</em>':'')
+      + '<button class="obbtn" data-offer>شوف العروض</button></div>';
+    el.hidden=false;
+  }
+  function render(){ renderBanner(); chips(); grid(); }
 
   /* ---------- product ---------- */
   function openProduct(id){
@@ -100,7 +143,7 @@
     $('#pBody').innerHTML =
       '<div class="gal"><div class="tr" id="galTr">'+imgs+'</div>'+dots+'</div>'
       + '<div class="pinfo"><h2>'+esc(p.n)+'</h2><div class="cat">'+esc(p.c)+'</div>'
-      + '<div class="price">'+(p.p!=null?money(p.p):'اسأل عن السعر')+'</div>'
+      + '<div class="price">'+(p.p!=null? priceHtml(p, liveOffer()) : 'اسأل عن السعر')+'</div>'
       + '<div class="desc">'+esc(p.d||'')+'</div>'
       + '<div class="qty"><button id="qMinus">−</button><span id="qNum">1</span><button id="qPlus">+</button></div></div>';
     openSheet('#prodSheet','product');
@@ -136,7 +179,7 @@
       return p ? {p:p, q:state.cart[id]} : null;
     }).filter(Boolean);
   }
-  function cartTotal(){ return cartItems().reduce(function(s,i){ return s + (i.p.p||0)*i.q; },0); }
+  function cartTotal(){ var off=liveOffer(); return cartItems().reduce(function(s,i){ return s + (effPrice(i.p,off).now||0)*i.q; },0); }
   function paintCart(){
     var items = cartItems(), n = items.reduce(function(s,i){return s+i.q},0);
     $('#cartCount').hidden = !n; $('#cartCount').textContent = n;
@@ -144,8 +187,10 @@
     var hasAsk = items.some(function(i){ return i.p.p==null; });
     $('#cartBody').innerHTML = items.length ? items.map(function(i){
       var th = (i.p.ph&&i.p.ph[0]) ? '<img src="'+esc(i.p.ph[0])+'" alt="">' : '<img class="mk" src="logo.png" alt="">';
+      var e=effPrice(i.p, liveOffer());
+      var phtml = (e.now==null) ? 'اسأل عن السعر' : (e.was!=null ? '<s class="was">'+money(e.was)+'</s> '+money(e.now) : money(e.now));
       return '<div class="citem">'+th
-        + '<div><div class="n">'+esc(i.p.n)+'</div><div class="p">'+(i.p.p!=null?money(i.p.p):'اسأل عن السعر')+'</div></div>'
+        + '<div><div class="n">'+esc(i.p.n)+'</div><div class="p">'+phtml+'</div></div>'
         + '<div class="sp"></div>'
         + '<div class="qmini"><button data-m="'+esc(i.p.id)+'">−</button><b>'+i.q+'</b><button data-p="'+esc(i.p.id)+'">+</button></div></div>';
     }).join('') : '<div class="empty"><div class="big">🛒</div>السلة فاضية<br>اختاري قطعة وابدئي</div>';
@@ -180,7 +225,8 @@
     L.push('طلب جديد من متجر ' + (S.name||''));
     L.push('----------------------');
     items.forEach(function(i){
-      L.push('• '+i.p.n+' × '+i.q+' — '+(i.p.p!=null? money(i.p.p*i.q) : 'السعر على واتساب'));
+      var ee=effPrice(i.p, liveOffer());
+      L.push('• '+i.p.n+' × '+i.q+' — '+(ee.now!=null? money(ee.now*i.q) + (ee.was!=null? ' (قبل الخصم '+money(ee.was*i.q)+')' : '') : 'السعر على واتساب'));
     });
     L.push('----------------------');
     L.push('الإجمالي: '+money(cartTotal()));
@@ -194,7 +240,7 @@
   function orderOne(){
     var p = state.cur; if(!p) return;
     var L = ['استفسار/طلب من متجر '+(S.name||''),'----------------------',
-      '• '+p.n+' × '+state.qty+' — '+(p.p!=null? money(p.p*state.qty):'السعر على واتساب'),
+      '• '+p.n+' × '+state.qty+' — '+(function(){var e=effPrice(p,liveOffer()); return e.now!=null? money(e.now*state.qty):'السعر على واتساب';})(),
       '----------------------','عايز أطلب القطعة دي'];
     window.open('https://wa.me/'+(S.wa||'')+'?text='+encodeURIComponent(L.join('\n')),'_blank');
   }
@@ -206,6 +252,7 @@
     if(soc && soc.dataset.soon){ e.preventDefault(); toast('قريبًا'); return; }
     if(t.id==='vClose' || t.id==='viewer'){ closeViewer(); return; }
     if(t.closest('[data-close]')) { backOrClose(); return; }
+    if(t.closest('[data-offer]')){ state.cat='__offer__'; render(); var g=document.getElementById('chips'); if(g) g.scrollIntoView({block:'center',behavior:'smooth'}); return; }
     var chip = t.closest('.chip');
     if(chip){ state.cat = chip.dataset.cat; render(); return; }
     var add = t.closest('[data-add]');
