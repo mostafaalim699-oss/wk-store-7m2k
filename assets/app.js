@@ -83,7 +83,7 @@
         + '<div class="ph'+(has?'':' phx')+'">'+ph+'</div>'
         + '<div class="body"><div class="nm">'+esc(p.n)+'</div><div class="ct">'+esc(p.c)+'</div>'
         + '<div class="row"><div class="pr">'+pr+'</div><button class="add" data-add="'+esc(p.id)+'" aria-label="أضف">+</button></div>'
-        + '</div></'+tag+'>';
+        + '</div></article>';
     }).join('');
   }
   function render(){ chips(); grid(); }
