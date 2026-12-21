@@ -184,3 +184,13 @@ a.postlink{color:#8a6a3a;text-decoration:underline;font-weight:700}
 .chip.off{background:#f6efe2;border-color:#e6dccb;color:#8a6a3a;font-weight:800}
 s.was{color:#a99e8d;font-weight:600;font-size:11px}
 .citem .p s.was{font-size:10.5px}
+
+/* شريط صور العرض */
+.obwrap{position:relative}
+.obtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.obtrack::-webkit-scrollbar{display:none}
+.obslide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+.obslide img{width:100%;display:block;max-height:190px;object-fit:cover;pointer-events:none}
+.obdots{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:6px;justify-content:center;pointer-events:none}
+.obdots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);transition:width .2s,background .2s}
+.obdots i.on{width:16px;border-radius:3px;background:#fff}
