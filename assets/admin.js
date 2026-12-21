@@ -90,9 +90,6 @@
     $('#setName').value = st.data.shop.name || S.name || '';
     $('#setAddr').value = st.data.shop.addr || S.addr || '';
     $('#setCode').value = S.code || '4471';
-    var t=ghToken();
-    $('#setToken').value = t;
-    $('#tokenState').textContent = t ? 'الرمز محفوظ على الموبايل ده ✓ — النشر شغال.' : 'لسه مفيش رمز. التعديلات بتتحفظ على الموبايل بس ومش بتنزل المتجر.';
   }
 
   /* ---------- editor ---------- */
@@ -246,14 +243,6 @@
     persist(); toast('اتحفظ ✓');
   };
   $('#publish').onclick=publish; $('#publish2').onclick=publish;
-  $('#saveToken').onclick=function(){
-    var v=$('#setToken').value.trim();
-    if(!v){ toast('الصق الرمز الأول'); return; }
-    localStorage.setItem('wk_gh_token',v);
-    $('#tokenState').textContent='الرمز محفوظ على الموبايل ده ✓ — النشر شغال.';
-    toast('اتحفظ الرمز ✓');
-  };
-  $('#clearToken').onclick=function(){ localStorage.removeItem('wk_gh_token'); $('#setToken').value=''; $('#tokenState').textContent='الرمز اتشال.'; toast('اتشال'); };
   $('#exportBtn').onclick=exportData;
   $('#importFile').onchange=function(e){
     var f=e.target.files[0]; if(!f) return;
