@@ -152,3 +152,5 @@ footer .adm{display:block;margin-top:14px;font-size:11px;color:#b3aa9c}
 .social .soc svg{width:21px;height:21px}
 .social .soc:active{transform:scale(.95)}
 @media(max-width:380px){ .social .soc{width:38px;height:38px} }
+
+.social .soc[hidden]{display:none!important}
