@@ -118,27 +118,44 @@
     }).join('');
   }
   function offerImgs(o){ if(!o) return []; if(o.imgs&&o.imgs.length) return o.imgs.slice(); return o.img?[o.img]:[]; }
-  var obTimer=null, obPaused=0, obIdx=0;
+  var obTimer=null, obPaused=0, obIdx=0, obIO=null, obTr=null, obN=0, obSeen=false;
   function obStop(){ if(obTimer){ clearInterval(obTimer); obTimer=null; } }
   function obPause(ms){ obPaused=Date.now()+(ms||3500); }
   function obIdxNow(tr){ return Math.round(Math.abs(tr.scrollLeft)/Math.max(1,tr.clientWidth)); }
+  /* التمرير بيتم جوه الشريط نفسه بس — ممنوع نلمس سكرول الصفحة */
   function obGo(tr, i, n){
     if(!tr||!n) return;
     i=((i%n)+n)%n;
-    var sl=tr.querySelectorAll('.obslide')[i];
-    if(sl && sl.scrollIntoView){ try{ sl.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }catch(e){ tr.scrollLeft = -i*tr.clientWidth; } }
+    var x=-i*tr.clientWidth;
+    try{ tr.scrollTo({left:x, behavior:'smooth'}); }catch(e){ tr.scrollLeft=x; }
     obIdx=i;
     var dots=tr.parentNode.querySelectorAll('.obdots i');
     for(var k=0;k<dots.length;k++) dots[k].className=(k===i?'on':'');
   }
   function obStart(tr, n){
+    obTr=tr; obN=n;
     obStop();
-    if(n<2) return;
+    if(!n || n<2) return;
     obTimer=setInterval(function(){
       if(Date.now()<obPaused) return;
       if(document.hidden) return;
+      if(!obSeen) return;
       obGo(tr, obIdx+1, n);
     }, 3500);
+  }
+  /* المؤقت بيقف لما البانر يخرج من الشاشة ويرجع لما يرجع */
+  function obWatch(el, tr, n){
+    if(obIO){ obIO.disconnect(); obIO=null; }
+    obSeen=true;
+    if(!('IntersectionObserver' in window)) return;
+    obIO=new IntersectionObserver(function(ents){
+      for(var i=0;i<ents.length;i++){
+        var e=ents[i];
+        if(e.isIntersecting){ obSeen=true; obPause(1200); obStart(tr,n); }
+        else { obSeen=false; obStop(); }
+      }
+    },{threshold:0.12});
+    obIO.observe(el);
   }
   function renderBanner(){
     var el=document.getElementById('offerBanner'); if(!el) return;
@@ -160,6 +177,7 @@
     obIdx=0;
     if(imgs.length>1){
       obStart(tr, imgs.length);
+      obWatch(el, tr, imgs.length);
       tr.addEventListener('scroll', function(){ obPause(3500); }, {passive:true});
       ['touchstart','pointerdown'].forEach(function(ev){
         tr.addEventListener(ev, function(){ obPause(6000); obStop(); }, {passive:true});
