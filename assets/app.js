@@ -151,7 +151,10 @@
       + '<button class="obbtn" data-offer>شوف العروض</button></div>';
     if(!imgs.length){ el.className='offer'; el.innerHTML=body; el.hidden=false; obStop(); return; }
     var slides=imgs.map(function(src,i){
-      return '<div class="obslide" data-slide="'+i+'"><img '+(i?'loading="lazy"':'')+' src="'+esc(src)+'" alt="'+esc(off.name)+'"></div>';
+      return '<div class="obslide" data-slide="'+i+'"><div class="obfit">'
+        + '<i class="obbg" style="background-image:url(&quot;'+esc(src)+'&quot;)"></i>'
+        + '<img '+(i?'loading="lazy"':'')+' src="'+esc(src)+'" alt="'+esc(off.name)+'">'
+        + '</div></div>';
     }).join('');
     var dots=imgs.length>1 ? '<div class="obdots">'+imgs.map(function(_,i){return '<i'+(i===0?' class="on"':'')+'></i>'}).join('')+'</div>' : '';
     el.className='offer has';
