@@ -117,17 +117,73 @@
         + '</div></article>';
     }).join('');
   }
+  function offerImgs(o){ if(!o) return []; if(o.imgs&&o.imgs.length) return o.imgs.slice(); return o.img?[o.img]:[]; }
+  var obTimer=null, obPaused=0, obIdx=0;
+  function obStop(){ if(obTimer){ clearInterval(obTimer); obTimer=null; } }
+  function obPause(ms){ obPaused=Date.now()+(ms||3500); }
+  function obGo(tr, i, n){
+    if(!tr||!n) return;
+    i=((i%n)+n)%n;
+    tr.scrollTo({left: i*tr.clientWidth, behavior:'smooth'});
+    obIdx=i;
+    var dots=tr.parentNode.querySelectorAll('.obdots i');
+    for(var k=0;k<dots.length;k++) dots[k].className=(k===i?'on':'');
+  }
+  function obStart(tr, n){
+    obStop();
+    if(n<2) return;
+    obTimer=setInterval(function(){
+      if(Date.now()<obPaused) return;
+      if(document.hidden) return;
+      obGo(tr, obIdx+1, n);
+    }, 3500);
+  }
   function renderBanner(){
     var el=document.getElementById('offerBanner'); if(!el) return;
     var off=liveOffer();
-    if(!off){ el.hidden=true; el.innerHTML=''; return; }
-    var img = off.img ? '<div class="obimg"><img src="'+esc(off.img)+'" alt="'+esc(off.name)+'"></div>' : '';
-    el.className='offer'+(img?' has':'');
-    el.innerHTML = img + '<div class="obbody"><b>'+esc(off.name)+'</b>'
+    if(!off){ obStop(); el.hidden=true; el.innerHTML=''; return; }
+    var imgs=offerImgs(off);
+    var body='<div class="obbody"><b>'+esc(off.name)+'</b>'
       + (off.copy?'<span>'+esc(off.copy)+'</span>':'')
       + (off.pct?'<em>خصم '+off.pct+'%</em>':'')
       + '<button class="obbtn" data-offer>شوف العروض</button></div>';
+    if(!imgs.length){ el.className='offer'; el.innerHTML=body; el.hidden=false; obStop(); return; }
+    var slides=imgs.map(function(src,i){
+      return '<div class="obslide" data-slide="'+i+'"><img '+(i?'loading="lazy"':'')+' src="'+esc(src)+'" alt="'+esc(off.name)+'"></div>';
+    }).join('');
+    var dots=imgs.length>1 ? '<div class="obdots">'+imgs.map(function(_,i){return '<i'+(i===0?' class="on"':'')+'></i>'}).join('')+'</div>' : '';
+    el.className='offer has';
+    el.innerHTML='<div class="obwrap"><div class="obtrack" id="obTrack">'+slides+'</div>'+dots+'</div>'+body;
     el.hidden=false;
+    var tr=document.getElementById('obTrack');
+    obIdx=0;
+    if(imgs.length>1){
+      obStart(tr, imgs.length);
+      tr.addEventListener('scroll', function(){ obPause(3500); }, {passive:true});
+      ['touchstart','pointerdown'].forEach(function(ev){
+        tr.addEventListener(ev, function(){ obPause(6000); obStop(); }, {passive:true});
+      });
+      ['touchend','pointerup','pointercancel'].forEach(function(ev){
+        tr.addEventListener(ev, function(){
+          obPause(3500);
+          var i=Math.round(tr.scrollLeft/tr.clientWidth);
+          obGo(tr, i, imgs.length);
+          obStart(tr, imgs.length);
+        }, {passive:true});
+      });
+      tr.addEventListener('click', function(e){
+        var sl=e.target.closest('.obslide'); if(!sl) return;
+        var i=+sl.dataset.slide;
+        if(i!==Math.round(tr.scrollLeft/tr.clientWidth)) return;
+        state.cat='__offer__'; render();
+        var g=document.getElementById('chips'); if(g) g.scrollIntoView({block:'center',behavior:'smooth'});
+      });
+    } else {
+      el.querySelector('.obwrap').addEventListener('click', function(){
+        state.cat='__offer__'; render();
+        var g=document.getElementById('chips'); if(g) g.scrollIntoView({block:'center',behavior:'smooth'});
+      });
+    }
   }
   function render(){ renderBanner(); chips(); grid(); }
 
