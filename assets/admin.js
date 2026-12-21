@@ -65,11 +65,14 @@
     var q=st.q.trim();
     var list=st.data.products.filter(function(p){ return !q || (p.n+' '+p.c).indexOf(q)>-1 });
     $('#plist').innerHTML = list.length ? list.map(function(p){
+      var th = (p.ph&&p.ph[0]) ? '<img src="'+esc(p.ph[0])+'" alt="">' : '<img class="mk" src="logo.png" alt="">';
       return '<div class="arow" data-id="'+esc(p.id)+'">'
-        +'<img src="'+esc((p.ph||[])[0]||'')+'" alt="">'
-        +'<div class="t"><b>'+esc(p.n)+'</b><span>'+esc(p.c)+' • '+money(p.p)+(p.w?(' • جملة '+money(p.w)):'')+(p.s===0?' • <span class="pill">خلص</span>':'')+'</span></div>'
+        + th
+        +'<div class="t"><b>'+esc(p.n)+(p.ph&&p.ph[0]?'':' <span class="badge2">محتاج صورة</span>')+'</b><span>'+esc(p.c)+' • '+money(p.p)+(p.w?(' • جملة '+money(p.w)):'')+(p.s===0?' • <span class="pill">خلص</span>':'')+'</span></div>'
         +'<button class="e" data-edit="'+esc(p.id)+'">✎</button></div>';
     }).join('') : '<div class="empty">مفيش منتجات</div>';
+    var need = st.data.products.filter(function(p){ return !(p.ph&&p.ph[0]) }).length;
+    if(need) $('#plist').innerHTML = '<div class="hint" id="needPh" style="margin:0 0 10px">'+need+' منتج لسه محتاج صورة — دوس على المنتج وأضف صورته من الجاليري.</div>' + $('#plist').innerHTML;
   }
   function renderCats(){
     $('#catList').innerHTML = (st.data.cats||[]).map(function(c){
@@ -109,6 +112,7 @@
       +'<div class="f"><label>سعر الجملة (هو اللي بيتحسب منه القطاعي +'+(Math.round((S.markup||0.15)*100))+'%)</label><input id="fW" inputmode="numeric" value="'+(p.w==null?'':p.w)+'" placeholder="مثال: 90"></div>'
       +'<div class="f"><label>سعر القطاعي المعروض (يتحسب تلقائي)</label><input id="fP" inputmode="numeric" value="'+(p.p==null?'':p.p)+'"></div>'
       +'<div class="f"><label>الوصف (اختياري)</label><textarea id="fD" rows="2">'+esc(p.d||'')+'</textarea></div>'
+      +(p.post?'<div class="f"><label>بوست تليجرام</label><div class="hint">https://t.me/'+esc(S.channel||'M2ks1662017')+'/'+p.post+'</div></div>':'')
       +'<div class="f"><label>الصور</label><label class="btn ghost" style="display:flex;padding:11px">📷 ضيف صور من الجاليري<input type="file" id="fFiles" accept="image/*" multiple hidden></label>'
       +'<div class="thumbs" id="thumbs">'+(p.ph||[]).map(function(src,i){return '<div class="th"><img src="'+esc(src)+'"><b data-rm="'+i+'">✕</b></div>'}).join('')+'</div></div>'
       +'<div class="f"><label>الكمية متوفرة؟</label><select id="fS"><option value="1"'+(p.s!==0?' selected':'')+'>متوفر</option><option value="0"'+(p.s===0?' selected':'')+'>خلص</option></select></div>'
@@ -174,7 +178,7 @@
   function persist(){ save(LS, st.data); }
   function publicData(){
     return { shop:Object.assign({},S,st.data.shop), cats:st.data.cats,
-      products:st.data.products.map(function(p){ return {id:p.id,n:p.n,c:p.c,p:p.p,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s} }) };
+      products:st.data.products.map(function(p){ return {id:p.id,n:p.n,c:p.c,p:p.p,w:p.w,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s,post:p.post||null} }) };
   }
   function publish(){
     if(S.cloud){ cloudPublish(); return; }
