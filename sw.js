@@ -1,4 +1,4 @@
-var CACHE = 'wk-v6';
+var CACHE = 'wk-v7';
 var SHELL = ['./','index.html','admin.html','assets/style.css','assets/app.js','assets/config.js','assets/admin.js','data.json','manifest.json','manifest-admin.json','icon-192.png','icon-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
