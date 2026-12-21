@@ -4,7 +4,7 @@
   var $ = function(s,r){ return (r||document).querySelector(s); };
   function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v||d; }catch(e){ return d; } }
   function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
-  function money(n){ return n==null? '': n.toLocaleString('en-US')+' ج.م'; }
+  function money(n){ return n==null? '': '\u2066'+n.toLocaleString('en-US')+' ج.م\u2069'; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on')},1800); }
 
@@ -13,7 +13,7 @@
     var cached = load('wk_data_v1', null);
     var url = (S.cloud ? S.cloud + (S.cloud.indexOf('?')>-1?'&':'?') + 'action=data' : 'data.json');
     return fetch(url,{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(d){ save('wk_data_v1',d); return d; })
+      .then(function(d){ if(!d||!d.products||!d.products.length) throw 0; save('wk_data_v1',d); return d; })
       .catch(function(){
         if(cached) return cached;
         return fetch('data.json').then(function(r){return r.json()});

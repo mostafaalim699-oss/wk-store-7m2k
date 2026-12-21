@@ -5,7 +5,7 @@
   var $=function(s,r){return (r||document).querySelector(s)};
   function load(k,d){ try{var v=JSON.parse(localStorage.getItem(k)); return v||d}catch(e){return d} }
   function save(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('الذاكرة اتملّت — امسحي صور قديمة')} }
-  function money(n){ return n==null?'—':n.toLocaleString('en-US')+' ج.م' }
+  function money(n){ return n==null?'—':'\u2066'+n.toLocaleString('en-US')+' ج.م\u2069' }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}) }
   function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2000)}
   function retail(w){ return Math.round((w*(S.markup||0.15)+w)/5)*5 }
