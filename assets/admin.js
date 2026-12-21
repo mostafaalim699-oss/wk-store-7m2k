@@ -69,7 +69,7 @@
   }
 
   /* ---------- render ---------- */
-  function renderAll(){ renderList(); renderCats(); renderSettings(); }
+  function renderAll(){ renderList(); renderCats(); renderOffers(); renderSettings(); }
   function renderList(){
     var q=st.q.trim();
     var list=st.data.products.filter(function(p){ return !q || (p.n+' '+p.c).indexOf(q)>-1 });
@@ -98,6 +98,85 @@
     $('#setWa2').value = so.whatsapp || st.data.shop.wa || S.wa || '';
     $('#setName').value = st.data.shop.name || S.name || '';
     $('#setAddr').value = st.data.shop.addr || S.addr || '';
+  }
+
+
+  /* ---------- العروض ---------- */
+  function offersArr(){ st.data.shop=st.data.shop||{}; st.data.shop.offers=st.data.shop.offers||[]; return st.data.shop.offers; }
+  function offerState(o){
+    var t=new Date(); var m=t.getMonth()+1,d=t.getDate();
+    var today=t.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d;
+    if(o.on===0) return ['متوقف','pill'];
+    if(!o.from||!o.to) return ['ناقص تواريخ','pill'];
+    if(today<o.from) return ['هيبدأ '+o.from,'pill'];
+    if(today>o.to) return ['انتهى','pill'];
+    return ['شغال دلوقتي','badge2'];
+  }
+  function renderOffers(){
+    var el=$('#olist'); if(!el) return;
+    var list=offersArr();
+    el.innerHTML = list.length ? list.map(function(o){
+      var stt=offerState(o);
+      return '<div class="arow" data-oid="'+esc(o.id)+'">'
+        + '<div class="t"><b>'+esc(o.name)+' <span class="'+stt[1]+'">'+stt[0]+'</span></b>'
+        + '<span>'+esc(o.from||'—')+' ← '+esc(o.to||'—')+(o.pct?(' • خصم '+o.pct+'%'):' • بدون خصم')
+        + ((o.cats&&o.cats.length)?(' • '+o.cats.join('، ')):'')+((o.ids&&o.ids.length)?(' • '+o.ids.length+' منتج'):'')+'</span></div>'
+        + '<button class="e" data-oedit="'+esc(o.id)+'" aria-label="تعديل"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L20 8l-4-4L4 16v4z"/></svg></button></div>';
+    }).join('') : '<div class="empty">مفيش عروض. اضغط «+ عرض جديد».</div>';
+  }
+  function newOffer(){ st.editingOffer={id:'o'+Date.now().toString(36),name:'',img:'',copy:'',cats:[],ids:[],pct:'',from:'',to:'',on:1}; paintOffer(); }
+  function editOffer(id){ var o=offersArr().filter(function(x){return x.id===id})[0]; if(!o) return; st.editingOffer=JSON.parse(JSON.stringify(o)); paintOffer(); }
+  function paintOffer(){
+    var o=st.editingOffer, el=$('#olist');
+    var cats=(st.data.cats||[]).map(function(c){
+      var on=(o.cats||[]).indexOf(c)>-1;
+      return '<label style="display:inline-flex;gap:6px;align-items:center;margin:0 0 8px 12px;font-size:12.5px"><input type="checkbox" data-ocat="'+esc(c)+'"'+(on?' checked':'')+'> '+esc(c)+'</label>';
+    }).join('');
+    var prods=(st.data.products||[]).map(function(p){
+      var on=(o.ids||[]).indexOf(p.id)>-1;
+      return '<option value="'+esc(p.id)+'"'+(on?' selected':'')+'>'+esc(p.n)+' — '+esc(p.c)+'</option>';
+    }).join('');
+    el.innerHTML =
+      '<div class="form"><h3>'+(o.name?'تعديل عرض':'عرض جديد')+'</h3>'
+      +'<div class="f"><label>اسم العرض (زي: عروض رأس السنة)</label><input id="oName" value="'+esc(o.name)+'"></div>'
+      +'<div class="f"><label>صورة البانر (اختياري)</label>'
+      +'<label class="btn ghost" style="display:flex;padding:11px">📷 اختار صورة من الجاليري<input type="file" id="oFile" accept="image/*" hidden></label>'
+      +(o.img?'<div class="thumbs"><div class="th"><img src="'+esc(o.img)+'"><b data-ormimg="1">✕</b></div></div>':'')+'</div>'
+      +'<div class="f"><label>جملة قصيرة (اختياري)</label><textarea id="oCopy" rows="2">'+esc(o.copy)+'</textarea></div>'
+      +'<div class="f"><label>الأقسام اللي عليها العرض (سيبها فاضية لو العرض بالمنتجات)</label><div>'+cats+'</div></div>'
+      +'<div class="f"><label>أو اختار منتجات بعينها (اضغط Ctrl لاختيار أكتر من واحد)</label><select id="oIds" multiple size="6" style="width:100%">'+prods+'</select></div>'
+      +'<div class="f"><label>نسبة الخصم % (سيبها فاضية لو العرض للعرض بس)</label><input id="oPct" inputmode="numeric" value="'+(o.pct||'')+'" placeholder="مثال: 20"></div>'
+      +'<div class="f"><label>من تاريخ</label><input id="oFrom" type="date" value="'+esc(o.from||'')+'"></div>'
+      +'<div class="f"><label>إلى تاريخ</label><input id="oTo" type="date" value="'+esc(o.to||'')+'"></div>'
+      +'<div class="f"><label>الحالة</label><select id="oOn"><option value="1"'+(o.on!==0?' selected':'')+'>شغال</option><option value="0"'+(o.on===0?' selected':'')+'>متوقف</option></select></div>'
+      +'<div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary" id="oSave" style="flex:1">حفظ العرض</button><button class="btn ghost" id="oCancel" style="flex:0 0 auto;padding:14px 16px">إلغاء</button>'
+      +'<button class="btn ghost" id="oDel" style="flex:0 0 auto;padding:14px 16px;color:#b3261e">حذف</button></div></div>';
+    $('#oFile').onchange=function(e){
+      var f=e.target.files[0]; if(!f) return;
+      compress(f).then(function(r){ st.editingOffer.img=r.dataUrl; paintOffer(); toast('الصورة اتظبطت'); });
+    };
+    var rm=document.querySelector('[data-ormimg]'); if(rm) rm.onclick=function(){ st.editingOffer.img=''; paintOffer(); };
+    $('#oCancel').onclick=function(){ st.editingOffer=null; renderOffers(); };
+    $('#oDel').onclick=function(){
+      if(!confirm('تحذف العرض؟')) return;
+      st.data.shop.offers=offersArr().filter(function(x){return x.id!==o.id});
+      st.editingOffer=null; persist(); renderOffers(); toast('اتحذف');
+    };
+    $('#oSave').onclick=function(){
+      o.name=$('#oName').value.trim();
+      o.copy=$('#oCopy').value.trim();
+      o.cats=[].slice.call(document.querySelectorAll('[data-ocat]')).filter(function(c){return c.checked}).map(function(c){return c.dataset.ocat});
+      o.ids=[].slice.call($('#oIds').selectedOptions||[]).map(function(x){return x.value});
+      var pc=parseInt($('#oPct').value,10); o.pct=(isNaN(pc)||pc<=0)?0:Math.min(pc,90);
+      o.from=$('#oFrom').value; o.to=$('#oTo').value; o.on=+$('#oOn').value;
+      if(!o.name){ toast('اكتب اسم العرض'); return; }
+      if(!o.from||!o.to){ toast('حدد تاريخ البداية والنهاية'); return; }
+      if(o.to<o.from){ toast('تاريخ النهاية قبل البداية'); return; }
+      var list=offersArr(); var i=-1;
+      for(var k=0;k<list.length;k++) if(list[k].id===o.id) i=k;
+      if(i>-1) list[i]=o; else list.push(o);
+      st.editingOffer=null; persist(); renderOffers(); toast('اتحفظ ✓ — اضغط نشر');
+    };
   }
 
   /* ---------- editor ---------- */
@@ -217,6 +296,7 @@
   document.addEventListener('click',function(e){
     var t=e.target;
     var ed=t.closest('[data-edit]'); if(ed){ edit(ed.dataset.edit); return; }
+    var oe=t.closest('[data-oedit]'); if(oe){ editOffer(oe.dataset.oedit); return; }
     var dc=t.closest('[data-delcat]');
     if(dc){
       var c=dc.dataset.delcat;
@@ -227,11 +307,12 @@
     if(tab){
       st.tab=tab.dataset.tab;
       document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b===tab)});
-      ['products','cats','settings'].forEach(function(x){ $('#tab-'+x).hidden = x!==st.tab });
+      ['products','cats','offers','settings'].forEach(function(x){ $('#tab-'+x).hidden = x!==st.tab });
       return;
     }
   });
   function wireAll(){
+  var _np=document.getElementById('newOffer'); if(_np) _np.onclick=newOffer;
   $('#newProd').onclick=function(){ st.editing={id:null,n:'',c:(st.data.cats||['حلق'])[0],w:null,p:null,ph:[],d:'',s:1}; paintEditor(); };
   $('#admSearch').addEventListener('input',function(e){ st.q=e.target.value; if(!st.editing) renderList(); });
   $('#addCat').onclick=function(){
