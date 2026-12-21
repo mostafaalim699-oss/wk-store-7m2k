@@ -145,10 +145,7 @@
     var off=liveOffer();
     if(!off){ obStop(); el.hidden=true; el.innerHTML=''; return; }
     var imgs=offerImgs(off);
-    var body='<div class="obbody"><b>'+esc(off.name)+'</b>'
-      + (off.copy?'<span>'+esc(off.copy)+'</span>':'')
-      + (off.pct?'<em>خصم '+off.pct+'%</em>':'')
-      + '<button class="obbtn" data-offer>شوف العروض</button></div>';
+    var body='<div class="obfoot"><button class="obbtn" data-offer>شوف العروض</button></div>';
     if(!imgs.length){ el.className='offer'; el.innerHTML=body; el.hidden=false; obStop(); return; }
     var slides=imgs.map(function(src,i){
       return '<div class="obslide" data-slide="'+i+'"><div class="obfit">'
