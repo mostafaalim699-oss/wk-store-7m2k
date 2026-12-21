@@ -53,6 +53,7 @@ body{background:#f4efe7}
   <div class="tabs">
     <button data-tab="products" class="on">المنتجات</button>
     <button data-tab="cats">الأقسام</button>
+    <button data-tab="offers">العروض</button>
     <button data-tab="settings">إعدادات</button>
   </div>
   <div id="tab-products">
@@ -62,7 +63,11 @@ body{background:#f4efe7}
     <button class="btn primary" id="newProd" style="width:100%;margin-bottom:12px">+ منتج جديد</button>
     <div id="plist"></div>
   </div>
-  <div id="tab-cats" hidden>
+  <div id="tab-offers" hidden>
+      <button class="btn primary" id="newOffer" style="width:100%;margin-bottom:10px">+ عرض جديد</button>
+      <div id="olist"></div>
+    </div>
+    <div id="tab-cats" hidden>
     <div class="form">
       <h3>الأقسام</h3>
       <div id="catList"></div>
@@ -99,8 +104,8 @@ body{background:#f4efe7}
   <a class="btn ghost" href="index.html" style="flex:0 0 auto;padding:14px 16px">المتجر</a>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/config.js?v=15"></script>
-<script src="assets/admin.js?v=15"></script>
+<script src="assets/config.js?v=16"></script>
+<script src="assets/admin.js?v=16"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 </body>
 </html>
