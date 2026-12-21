@@ -221,6 +221,7 @@
       return;
     }
   });
+  function wireAll(){
   $('#newProd').onclick=function(){ st.editing={id:null,n:'',c:(st.data.cats||['حلق'])[0],w:null,p:null,ph:[],d:'',s:1}; paintEditor(); };
   $('#admSearch').addEventListener('input',function(e){ st.q=e.target.value; if(!st.editing) renderList(); });
   $('#addCat').onclick=function(){
@@ -251,4 +252,9 @@
     fr.readAsText(f);
   };
   boot();
+  }
+  /* التجهيز بعد تحميل الصفحة، وأي غلط ما يوقفش اللوحة */
+  try { wireAll(); } catch(e){}
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', function(){ try{ wireAll(); }catch(e){} }); }
+
 })();
