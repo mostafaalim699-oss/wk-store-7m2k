@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الإدارة | محلات وليد وكريم</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+body{background:#f4efe7}
+.adm{padding:16px 14px 120px;max-width:760px;margin:0 auto}
+.gate{max-width:340px;margin:18vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;text-align:center;box-shadow:var(--shadow)}
+.gate h2{margin:0 0 6px;font-size:18px}
+.gate p{margin:0 0 16px;color:var(--muted);font-size:12.5px}
+.gate input{width:100%;text-align:center;font-size:22px;letter-spacing:8px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#fdfbf8;outline:none}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:11px;border-radius:12px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:13px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.arow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px;margin-bottom:8px}
+.arow img{width:48px;height:48px;border-radius:10px;object-fit:cover;background:#f1ece4;flex:0 0 auto}
+.arow .t{flex:1;min-width:0}
+.arow .t b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arow .t span{font-size:11px;color:var(--muted)}
+.arow .e{width:34px;height:34px;border-radius:10px;background:#f4efe7;display:grid;place-items:center;font-size:15px}
+.form{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.form h3{margin:0 0 10px;font-size:15px}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.f input,.f select,.f textarea{width:100%;padding:11px;border-radius:11px;border:1px solid var(--line);background:#fdfbf8;outline:none;font-size:14px}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs .th{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.thumbs .th img{width:100%;height:100%;object-fit:cover}
+.thumbs .th b{position:absolute;top:2px;left:2px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:11px}
+.pill{display:inline-block;font-size:10.5px;background:#f4efe7;border-radius:999px;padding:2px 8px;color:#6b6156;margin-inline-start:4px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;z-index:50}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+<div id="gate" class="gate">
+  <h2>لوحة الإدارة</h2>
+  <p>ادخل الكود عشان تعدّل المنتجات والأقسام</p>
+  <input id="code" inputmode="numeric" maxlength="8" placeholder="••••">
+  <button class="btn primary" id="go" style="margin-top:12px;width:100%">دخول</button>
+</div>
+
+<div id="app" class="adm" hidden>
+  <div class="tabs">
+    <button data-tab="products" class="on">المنتجات</button>
+    <button data-tab="cats">الأقسام</button>
+    <button data-tab="settings">إعدادات</button>
+  </div>
+  <div id="tab-products">
+    <div class="form">
+      <input id="admSearch" placeholder="ابحث في المنتجات…" style="width:100%;padding:11px;border-radius:11px;border:1px solid var(--line);background:#fff;outline:none">
+    </div>
+    <button class="btn primary" id="newProd" style="width:100%;margin-bottom:12px">+ منتج جديد</button>
+    <div id="plist"></div>
+  </div>
+  <div id="tab-cats" hidden>
+    <div class="form">
+      <h3>الأقسام</h3>
+      <div id="catList"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input id="newCat" placeholder="اسم القسم الجديد" style="flex:1;padding:11px;border-radius:11px;border:1px solid var(--line);background:#fdfbf8;outline:none">
+        <button class="btn primary" id="addCat" style="flex:0 0 auto;padding:11px 16px">إضافة</button>
+      </div>
+    </div>
+  </div>
+  <div id="tab-settings" hidden>
+    <div class="form">
+      <h3>إعدادات المتجر</h3>
+      <div class="f"><label>رقم واتساب الطلبات</label><input id="setWa"></div>
+      <div class="f"><label>اسم المحل</label><input id="setName"></div>
+      <div class="f"><label>العنوان</label><input id="setAddr"></div>
+      <div class="f"><label>كود اللوحة</label><input id="setCode"></div>
+      <button class="btn ghost" id="saveSettings" style="width:100%">حفظ الإعدادات</button>
+    </div>
+    <div class="form">
+      <h3>النشر</h3>
+      <p class="hint" id="cloudState"></p>
+      <button class="btn gold" id="publish" style="width:100%;margin-top:8px">نشر التغييرات للمتجر</button>
+      <button class="btn ghost" id="exportBtn" style="width:100%;margin-top:8px">تنزيل نسخة من البيانات</button>
+      <label class="btn ghost" style="width:100%;margin-top:8px;display:flex">استيراد نسخة<input type="file" id="importFile" accept="application/json" hidden></label>
+    </div>
+  </div>
+</div>
+<div class="bar" id="bar" hidden>
+  <button class="btn primary" id="publish2" style="flex:1">نشر التغييرات</button>
+  <a class="btn ghost" href="index.html" style="flex:0 0 auto;padding:14px 16px">المتجر</a>
+</div>
+<div class="toast" id="toast"></div>
+<script src="assets/config.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
