@@ -43,7 +43,7 @@
     var local = load(LS, null);
     if(local){ st.data=local; renderAll(); refreshFromCloud(); }
     else {
-      fetch(cloud('action=data')||'data.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      fetch(cloud('action=admin&code='+(localStorage.getItem(LSCODE)||S.code))||'data.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
         st.data={shop:d.shop||{},cats:d.cats||[],products:(d.products||[]).map(function(p){return {id:p.id,n:p.n,c:p.c,p:p.p,w:p.w==null?null:p.w,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s,post:p.post||null}}), hidden:d.hidden||[]};
         renderAll();
       });
@@ -51,7 +51,7 @@
   }
   function refreshFromCloud(){
     if(!S.cloud) return;
-    fetch(cloud('action=data'),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    fetch(cloud('action=admin&code='+(localStorage.getItem(LSCODE)||S.code)),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
       if(!d||!d.products) return;
       var cur=JSON.stringify(st.data.products);
       var fresh=(d.products||[]).map(function(p){return {id:p.id,n:p.n,c:p.c,p:p.p,w:p.w==null?null:p.w,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s,post:p.post||null}});
