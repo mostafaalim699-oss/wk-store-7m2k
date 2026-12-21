@@ -169,3 +169,5 @@ a.card{text-decoration:none;color:inherit}
 
 a.postlink{color:#8a6a3a;text-decoration:underline;font-weight:700}
 .arow .t a.postlink{font-size:11px}
+
+[hidden]{display:none!important}
