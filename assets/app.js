@@ -121,10 +121,12 @@
   var obTimer=null, obPaused=0, obIdx=0;
   function obStop(){ if(obTimer){ clearInterval(obTimer); obTimer=null; } }
   function obPause(ms){ obPaused=Date.now()+(ms||3500); }
+  function obIdxNow(tr){ return Math.round(Math.abs(tr.scrollLeft)/Math.max(1,tr.clientWidth)); }
   function obGo(tr, i, n){
     if(!tr||!n) return;
     i=((i%n)+n)%n;
-    tr.scrollTo({left: i*tr.clientWidth, behavior:'smooth'});
+    var sl=tr.querySelectorAll('.obslide')[i];
+    if(sl && sl.scrollIntoView){ try{ sl.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'}); }catch(e){ tr.scrollLeft = -i*tr.clientWidth; } }
     obIdx=i;
     var dots=tr.parentNode.querySelectorAll('.obdots i');
     for(var k=0;k<dots.length;k++) dots[k].className=(k===i?'on':'');
@@ -166,7 +168,7 @@
       ['touchend','pointerup','pointercancel'].forEach(function(ev){
         tr.addEventListener(ev, function(){
           obPause(3500);
-          var i=Math.round(tr.scrollLeft/tr.clientWidth);
+          var i=obIdxNow(tr);
           obGo(tr, i, imgs.length);
           obStart(tr, imgs.length);
         }, {passive:true});
@@ -174,7 +176,7 @@
       tr.addEventListener('click', function(e){
         var sl=e.target.closest('.obslide'); if(!sl) return;
         var i=+sl.dataset.slide;
-        if(i!==Math.round(tr.scrollLeft/tr.clientWidth)) return;
+        if(i!==obIdxNow(tr)) return;
         state.cat='__offer__'; render();
         var g=document.getElementById('chips'); if(g) g.scrollIntoView({block:'center',behavior:'smooth'});
       });
