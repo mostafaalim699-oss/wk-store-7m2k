@@ -33,8 +33,15 @@
     if(code) enter();
     $('#go').onclick=function(){
       var v=$('#code').value.trim();
-      if(v === (S.code||'4471')){ localStorage.setItem(LSCODE,v); enter(); }
-      else toast('الكود غلط');
+      if(!v){ toast('اكتب الكود'); return; }
+      toast('بنتأكد من الكود…');
+      fetch(cloud('action=admin&code='+encodeURIComponent(v)),{cache:'no-store'})
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if(d && d.products){ localStorage.setItem(LSCODE, v); enter(); }
+          else { toast('الكود غلط'); }
+        })
+        .catch(function(){ toast('مش قادر أوصل للسيرفر — جرّب تاني'); });
     };
     $('#code').addEventListener('keydown',function(e){ if(e.key==='Enter') $('#go').click(); });
   }
@@ -43,7 +50,8 @@
     var local = load(LS, null);
     if(local){ st.data=local; renderAll(); refreshFromCloud(); }
     else {
-      fetch(cloud('action=admin&code='+(localStorage.getItem(LSCODE)||S.code))||'data.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      fetch(cloud('action=admin&code='+(localStorage.getItem(LSCODE)||''))||'data.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+        if(!d||d.error==='code'){ localStorage.removeItem(LSCODE); $('#gate').hidden=false; $('#app').hidden=true; $('#bar').hidden=true; toast('ادخل الكود'); return; }
         st.data={shop:d.shop||{},cats:d.cats||[],products:(d.products||[]).map(function(p){return {id:p.id,n:p.n,c:p.c,p:p.p,w:p.w==null?null:p.w,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s,post:p.post||null}}), hidden:d.hidden||[]};
         renderAll();
       });
@@ -51,7 +59,8 @@
   }
   function refreshFromCloud(){
     if(!S.cloud) return;
-    fetch(cloud('action=admin&code='+(localStorage.getItem(LSCODE)||S.code)),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    fetch(cloud('action=admin&code='+(localStorage.getItem(LSCODE)||'')),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      if(d&&d.error==='code'){ localStorage.removeItem(LSCODE); $('#gate').hidden=false; $('#app').hidden=true; $('#bar').hidden=true; return; }
       if(!d||!d.products) return;
       var cur=JSON.stringify(st.data.products);
       var fresh=(d.products||[]).map(function(p){return {id:p.id,n:p.n,c:p.c,p:p.p,w:p.w==null?null:p.w,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s,post:p.post||null}});
@@ -89,7 +98,6 @@
     $('#setWa2').value = so.whatsapp || st.data.shop.wa || S.wa || '';
     $('#setName').value = st.data.shop.name || S.name || '';
     $('#setAddr').value = st.data.shop.addr || S.addr || '';
-    $('#setCode').value = S.code || '4471';
   }
 
   /* ---------- editor ---------- */
@@ -193,9 +201,11 @@
   }
   function cloudPublish(){
     toast('جاري النشر…');
-    fetch(S.cloud,{method:'POST',body:JSON.stringify({code:localStorage.getItem(LSCODE)||S.code,action:'save',data:publicData()}),headers:{'Content-Type':'text/plain;charset=utf-8'}})
+    fetch(S.cloud,{method:'POST',body:JSON.stringify({code:localStorage.getItem(LSCODE)||'',action:'save',data:publicData()}),headers:{'Content-Type':'text/plain;charset=utf-8'}})
       .then(function(r){return r.json()})
-      .then(function(j){ if(j&&j.ok){ toast('اتنشر ✓ المتجر هيتحدّث في ثانية'); } else { toast('فشل النشر: '+((j&&j.error)||'')); } })
+      .then(function(j){ if(j&&j.ok){ toast('اتنشر ✓ المتجر هيتحدّث في ثانية'); }
+        else if(j&&j.error==='code'){ localStorage.removeItem(LSCODE); toast('الكود اتغير — ادخل بالكود الجديد'); }
+        else { toast('فشل النشر: '+((j&&j.error)||'')); } })
       .catch(function(){ toast('مش قادر أوصل للسيرفر'); });
   }
   function exportData(){
@@ -240,7 +250,6 @@
       instagram: $('#setIg').value.trim(),
       whatsapp: $('#setWa2').value.trim()
     };
-    var c=$('#setCode').value.trim(); if(c) { S.code=c; localStorage.setItem(LSCODE,c); }
     persist(); toast('اتحفظ ✓');
   };
   $('#publish').onclick=publish; $('#publish2').onclick=publish;
