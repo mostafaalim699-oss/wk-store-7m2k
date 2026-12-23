@@ -6,7 +6,8 @@
 <title>لوحة الإدارة | محلات وليد وكريم</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest-admin.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إدارة المتجر">
 <meta name="theme-color" content="#231f1b">
@@ -43,7 +44,7 @@ body{background:#f4efe7}
 </head>
 <body>
 <div id="gate" class="gate">
-  <img class="logo" src="logo.png" alt="" style="margin:0 auto 10px;width:64px;height:64px"><h2>لوحة الإدارة</h2>
+  <img class="logo" src="logo.png?v=2" alt="" style="margin:0 auto 10px;width:64px;height:64px"><h2>لوحة الإدارة</h2>
   <p>ادخل الكود عشان تعدّل المنتجات والأقسام</p>
   <input id="code" inputmode="numeric" maxlength="8" placeholder="••••">
   <button class="btn primary" id="go" style="margin-top:12px;width:100%">دخول</button>
@@ -104,8 +105,8 @@ body{background:#f4efe7}
   <a class="btn ghost" href="index.html" style="flex:0 0 auto;padding:14px 16px">المتجر</a>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/config.js?v=20"></script>
-<script src="assets/admin.js?v=20"></script>
+<script src="assets/config.js?v=22"></script>
+<script src="assets/admin.js?v=22"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 </body>
 </html>
