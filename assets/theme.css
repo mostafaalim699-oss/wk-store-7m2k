@@ -1,0 +1,113 @@
+/* لوحة ألوان مستلهمة من لوجو المحل — كحلي وذهبي */
+body.store{
+  --bg:#0B1119; --ink:#F5EFE0; --muted:#B9C2CC;
+  --gold:#D4AF37; --gold-d:#E8C766;
+  --card:#131C27; --line:#243040; --ok:#1F9D57;
+  --shadow:0 8px 24px rgba(0,0,0,.45);
+  --gold-grad:linear-gradient(135deg,#F3D98B,#D4AF37 55%,#B8860B);
+  background-color:#0B1119;
+  background-image:
+    radial-gradient(1200px 620px at 82% -12%, rgba(212,175,55,.07), transparent 62%),
+    radial-gradient(900px 520px at 8% 18%, rgba(74,104,150,.10), transparent 66%),
+    linear-gradient(180deg,#0B1119,#0A1017 62%,#0B1119);
+  background-attachment:fixed;
+}
+/* هيدر كحلي + سطر ذهبي رفيع */
+body.store header{background:rgba(11,17,25,.94);border-bottom:1px solid rgba(212,175,55,.55);box-shadow:0 1px 0 rgba(212,175,55,.12),0 8px 24px rgba(0,0,0,.35)}
+body.store .brand b{color:#F5EFE0}
+body.store .brand span{color:#B9C2CC}
+body.store .logo{border-color:rgba(212,175,55,.55)}
+body.store .iconbtn{background:#131C27;border-color:#243040}
+body.store .iconbtn svg{stroke:#F5EFE0}
+body.store .badge{background:var(--gold-grad);color:#0B1119;font-weight:800}
+
+/* الهيرو */
+body.store .hero{background:linear-gradient(150deg,#16202C,#0F1720 70%);border:1px solid rgba(212,175,55,.28);color:#F5EFE0}
+body.store .hero h1{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.store .hero p{color:#B9C2CC}
+body.store .hero .tag{background:rgba(212,175,55,.10);border-color:rgba(212,175,55,.34);color:#F3D98B}
+
+/* الأقسام */
+body.store .chips{background:linear-gradient(var(--bg) 72%,rgba(11,17,25,0))}
+body.store .chip{background:#131C27;border-color:#243040;color:#C9D2DC}
+body.store .chip.on{background:var(--gold-grad);color:#0B1119;border-color:transparent;font-weight:800}
+body.store .chip.off{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.34);color:#F3D98B}
+
+/* البحث */
+body.store .searchbox input{background:#131C27;border-color:#243040;color:#F5EFE0}
+body.store .searchbox input::placeholder{color:#7E8896}
+
+/* كروت المنتجات */
+body.store .card{background:#131C27;border-color:#243040}
+body.store .card .ph{background:#0F1720}
+body.store .card .cnt{background:rgba(11,17,25,.82);color:#F3D98B}
+body.store .card .nm{color:#F5EFE0}
+body.store .card .ct{color:#B9C2CC}
+body.store .card .pr{color:#E8C766}
+body.store .card .pr small{color:#9AA5B2}
+body.store .card .ask{color:#E8C766}
+body.store .add{background:var(--gold-grad);color:#0B1119;font-weight:800}
+
+/* الألواح والسلة */
+body.store .sheet .bd{background:rgba(4,7,11,.66)}
+body.store .sheet .pn{background:#0F1720;border:1px solid #243040}
+body.store .pn .hd{background:#131C27;border-bottom-color:#243040}
+body.store .close{background:#1B2634;color:#F5EFE0}
+body.store .gal{background:#0F1720}
+body.store .pinfo h2{color:#F5EFE0}
+body.store .pinfo .cat{color:#B9C2CC}
+body.store .pinfo .price{color:#E8C766}
+body.store .pinfo .desc{color:#B9C2CC}
+body.store .qty button{background:#131C27;border-color:#243040;color:#F5EFE0}
+body.store .pbar{background:#0F1720;border-top-color:#243040}
+body.store .btn.gold{background:var(--gold-grad);color:#0B1119;font-weight:800}
+body.store .btn.primary{background:#1B2634;color:#F3D98B;border:1px solid rgba(212,175,55,.45);font-weight:800}
+body.store .btn.ghost{background:#1B2634;color:#F5EFE0;border:1px solid #243040}
+
+body.store .citem{background:#0F1720;border-bottom-color:#1E2836}
+body.store .citem .n{color:#F5EFE0}
+body.store .citem .p{color:#E8C766}
+body.store .citem .p s.was{display:block;font-size:10.5px;line-height:1.2;margin-bottom:1px}
+body.store .qmini{background:#16202C}
+body.store .qmini button{background:#1F2A38;color:#F5EFE0}
+body.store .sum{background:#0F1720;border-top-color:#243040}
+body.store .sum .ln{color:#B9C2CC}
+body.store .sum .ln.tot{color:#F5EFE0}
+body.store .seg{background:#0F1720;border-top-color:#243040}
+body.store .seg button{background:#131C27;border-color:#243040;color:#F5EFE0}
+body.store .seg button.on{background:var(--gold-grad);color:#0B1119;border-color:transparent}
+body.store .fields{background:#0F1720}
+body.store .fields input,body.store .fields textarea{background:#131C27;border-color:#243040;color:#F5EFE0}
+body.store .fields input::placeholder,body.store .fields textarea::placeholder{color:#7E8896}
+body.store .empty{color:#B9C2CC}
+
+/* الفوتر والتلميحات */
+body.store footer{border-top-color:#1E2836;color:#B9C2CC}
+body.store footer b{color:#F5EFE0}
+body.store footer .adm{color:#6F7A88}
+body.store footer a.wa{background:#1F9D57;color:#fff}
+body.store .toast{background:#16202C;color:#F5EFE0;border:1px solid rgba(212,175,55,.4)}
+body.store .fab{background:var(--gold-grad);color:#0B1119;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+body.store .fab .b{background:#0B1119;color:#F3D98B}
+body.store .install{background:#131C27;border-color:rgba(212,175,55,.55);color:#F3D98B}
+body.store .ioshint{background:#131C27;border-color:#243040;color:#B9C2CC}
+body.store .social .soc{background:#131C27;border-color:#243040}
+body.store .social .soc svg{fill:currentColor}
+
+/* منتجات بدون صورة */
+body.store .card .ph.phx,body.store .phx.in{background:linear-gradient(160deg,#16202C,#0F1720)}
+body.store .card .ph.phx img.mk,body.store .phx.in img.mk{opacity:.92}
+body.store .card .ph.phx .pxt,body.store .phx.in .pxt{background:#131C27;border-color:#2A3646;color:#E8C766}
+body.store .badge2{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.32);color:#E8C766}
+body.store a.postlink{color:#E8C766}
+body.store s.was{color:#7E8896}
+
+/* بانر العروض */
+body.store .offer{background:linear-gradient(135deg,#16202C,#0F1720 70%);border:1px solid rgba(212,175,55,.28)}
+body.store .offer .obbtn{background:var(--gold-grad);color:#0B1119}
+body.store .obfit{background:#0F1720}
+body.store .empty .big{filter:none}
+/* سعر قديم على سطر لوحده لقراءة أوضح */
+body.store .card .pr s.was{display:block;font-size:10.5px;line-height:1.2;margin-bottom:1px}
+body.store .card .pr{line-height:1.25}
+body.store .pinfo .price s.was{font-size:12.5px;margin-inline-end:4px}
