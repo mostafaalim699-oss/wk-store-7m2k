@@ -115,3 +115,9 @@ body.store .pinfo .price s.was{font-size:12.5px;margin-inline-end:4px}
 body.store .offer{background:#FFFFFF;border:1px solid #E9E0CB;box-shadow:var(--shadow)}
 body.store .offer .obbtn{background:var(--gold-grad);color:#0B1119}
 body.store .obfit{background:#F1ECE4}
+
+/* بانر التحديث */
+.updb{position:fixed;left:12px;right:12px;bottom:14px;z-index:130;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#0B1119;color:#F5EFE0;border:1px solid rgba(212,175,55,.55);border-radius:14px;padding:11px 13px;font-size:13px;font-weight:700;
+  box-shadow:0 10px 28px rgba(11,17,25,.35)}
+.updb button{background:var(--gold-grad);color:#0B1119;border:0;border-radius:10px;padding:8px 14px;font-family:inherit;font-weight:800;font-size:13px}

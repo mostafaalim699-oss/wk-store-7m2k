@@ -350,7 +350,59 @@
   document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if($('#viewer').classList.contains('on')) closeViewer(); else backOrClose(); } });
 
   /* ---------- PWA ---------- */
-  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  /* ---------- التحديث الذاتي ---------- */
+  var WK_BUILD = (function(){ var m=document.querySelector('meta[name="wk-build"]'); return m?m.content:''; })();
+  function wkSeen(){ try{ return localStorage.getItem('wk_seen_v')||''; }catch(e){ return ''; } }
+  function wkMark(v){ try{ localStorage.setItem('wk_seen_v', v); }catch(e){} }
+  function wkBanner(v){
+    var b=$('#updBanner'); if(!b) return;
+    b.hidden=false;
+    var btn=$('#updBtn');
+    if(btn) btn.onclick=function(){ wkMark(v); location.reload(); };
+  }
+  function wkApplyUpdate(v){
+    if(!v) return;
+    if(wkSeen()===v) return;
+    if(wkSeen()===''){ wkMark(v); return; }   /* أول فتحة: مفيش تحديث مطلوب */
+    var sheet=document.querySelector('.sheet.on');
+    var ae=document.activeElement;
+    var typing=ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName);
+    if(sheet || typing){ wkBanner(v); }        /* في نص الطلب: بانر بدل ريلود */
+    else { wkMark(v); location.reload(); }      /* ريلود هادي مرة واحدة */
+  }
+  window.__wkApplyUpdate = wkApplyUpdate;
+  if(WK_BUILD && !wkSeen()) wkMark(WK_BUILD);
+  if('serviceWorker' in navigator){
+    var wkReg=null, wkLastCheck=0;
+    function wkCheck(){
+      var now=Date.now(); if(now-wkLastCheck<60000) return; wkLastCheck=now;
+      try{ if(wkReg) wkReg.update(); }catch(e){}
+      fetch('version.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+        if(j && j.v && WK_BUILD && String(j.v)!==String(WK_BUILD)){ wkApplyUpdate(String(j.v)); }
+      }).catch(function(){});
+    }
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+      wkReg=reg;
+      wkCheck();
+      if(reg.waiting) wkApplyUpdate((WK_BUILD||''));
+      reg.addEventListener('updatefound', function(){
+        var nw=reg.installing; if(!nw) return;
+        nw.addEventListener('statechange', function(){ if(nw.state==='installed'){ try{ nw.postMessage('SKIP_WAITING'); }catch(e){} } });
+      });
+    }).catch(function(){});
+    navigator.serviceWorker.addEventListener('message', function(e){
+      var d=e.data||{};
+      if(d.type==='wk-activated' && d.v){ wkApplyUpdate(String(d.v)); }
+    });
+    var wkCtrlReload=false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if(wkCtrlReload) return; wkCtrlReload=true;
+      wkApplyUpdate(WK_BUILD||'');
+    });
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) wkCheck(); });
+    window.addEventListener('focus', function(){ wkCheck(); });
+    window.addEventListener('online', function(){ wkCheck(); });
+  }
   var deferredPrompt = null;
   var installBtn = $('#installBtn');
   window.addEventListener('beforeinstallprompt', function(e){
