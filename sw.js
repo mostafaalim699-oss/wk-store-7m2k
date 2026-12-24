@@ -1,6 +1,6 @@
-var CACHE = 'wk-v13';
-var BUILD = '27';
-var SHELL = ['./','index.html','admin.html','assets/style.css','assets/theme.css','assets/app.js','assets/config.js','assets/admin.js','data.json','manifest.json','manifest-admin.json','icon-192.png','icon-512.png','icon-180.png','favicon-32.png','favicon-64.png','logo.png'];
+var CACHE = 'wk-v14';
+var BUILD = '28';
+var SHELL = ['./','index.html','admin.html','assets/style.css','assets/theme.css','assets/app.js','assets/config.js','assets/admin.js','data.json','manifest.json','manifest-admin.json','icon-192.png','icon-512.png','icon-180.png','favicon-32.png','favicon-64.png','logo.png','assets/qr-store.svg','qr-poster.html','offline.html'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
     return Promise.all(SHELL.map(function(u){ return c.add(new Request(u,{cache:'reload'})).catch(function(){}); }));
@@ -52,6 +52,6 @@ self.addEventListener('fetch', function(e){
     var copy = res.clone(); caches.open(CACHE).then(function(c){ c.put(req,copy); });
     return res;
   }).catch(function(){
-    return caches.match(req).then(function(h){ return h || caches.match('index.html'); });
+    return caches.match(req).then(function(h){ return h || caches.match('index.html').then(function(i){ return i || caches.match('offline.html'); }); });
   }));
 });

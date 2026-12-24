@@ -6,7 +6,7 @@
 <title>محلات وليد وكريم | استانلس ودهب صيني</title>
 <meta name="description" content="محلات وليد وكريم — حلق، سلاسل، انسيالات، كوليهات، خواتم، أساور وغوايش استانلس ودهب صيني. المنشية، الإسكندرية. توصيل أو استلام من المحل.">
 <meta name="theme-color" content="#211a12">
-<meta name="wk-build" content="27">
+<meta name="wk-build" content="28">
 <link rel="canonical" href="https://mostafaalim699-oss.github.io/wk-store-7m2k/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_EG">
@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="وليد وكريم">
-<link rel="stylesheet" href="assets/style.css?v=27">
+<link rel="stylesheet" href="assets/style.css?v=28">
 <link rel="stylesheet" href="assets/theme.css?v=3">
 </head>
 <body class="store">
@@ -61,8 +61,12 @@
 
   <div id="offerBanner" class="offer" hidden></div>
 
-  <button id="installBtn" class="install" hidden>⬇️ ثبّت التطبيق على شاشتك</button>
-  <div id="iosHint" class="ioshint" hidden>عشان تثبّت التطبيق: اضغط زر المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»</div>
+  <section id="installCard" class="installcard" hidden aria-label="تثبيت التطبيق">
+    <div class="installcard-txt"><b>ثبّتي التطبيق على موبايلك</b><span>هيبقى على شاشتك الرئيسية، وتوصلك أحدث المنتجات والعروض على طول.</span></div>
+    <button id="installBtn" class="btn gold installcard-btn" type="button">ثبّتي التطبيق</button>
+    <button id="installDismiss" class="installcard-x" type="button" aria-label="مش دلوقتي">✕</button>
+  </section>
+  <div id="offlineBar" class="offlinebar" hidden role="status">📶 مفيش نت دلوقتي — بنعرض آخر منتجات وصلتنا، وسلتك ومفضلتك محفوظة. أول ما النت يرجع هنحدّث كل حاجة.</div>
 
 
   <div id="socialRow" class="social" hidden>
@@ -128,6 +132,7 @@
   <br>
   <a class="wa" id="footWa" href="#" target="_blank" rel="noopener">💬 اطلب على واتساب</a>
   <a class="wa tg" href="https://t.me/M2ks1662017" target="_blank" rel="noopener">تيليجرام</a>
+  <br><button class="footinstall" id="installHelpBtn" type="button">📲 ثبّت التطبيق على شاشة موبايلك</button>
 </footer>
 
 <nav class="bottomnav" aria-label="تنقل سريع">
@@ -169,8 +174,22 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="assets/config.js?v=27"></script>
-<script src="assets/app.js?v=27"></script>
-<div id="updBanner" class="updb" hidden><span>تم تحديث المتجر</span><button id="updBtn" type="button">تحديث الآن</button></div>
+<script src="assets/config.js?v=28"></script>
+<script src="assets/app.js?v=28"></script>
+<div id="updBanner" class="updb" hidden role="status"><span>✨ في تحديث جديد للمتجر</span><span class="updb-btns"><button id="updLater" type="button" class="updb-later">بعدين</button><button id="updBtn" type="button">حدّثي دلوقتي</button></span></div>
+<div class="sheet" id="installSheet" aria-label="طريقة تثبيت التطبيق">
+  <div class="bd" data-close-install></div>
+  <div class="pn">
+    <div class="hd"><b>ثبّتي التطبيق على موبايلك</b><button class="close" data-close-install aria-label="إغلاق">✕</button></div>
+    <div class="sc installhelp">
+      <p>بعد التثبيت هيظهر التطبيق على شاشتك الرئيسية زي أي تطبيق، وأي تحديث أو منتجات جديدة هتوصلك تلقائيًا.</p>
+      <h3>📱 أندرويد</h3>
+      <ol><li>اضغطي زر «ثبّتي التطبيق» لو ظاهر، أو افتحي قائمة المتصفح ⋮</li><li>اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</li><li>أكّدي التثبيت، وهتلاقي أيقونة «وليد وكريم» على شاشتك</li></ol>
+      <h3>🍎 آيفون (Safari)</h3>
+      <ol><li>افتحي المتجر في متصفح Safari</li><li>اضغطي زر المشاركة ⬆️ تحت الشاشة</li><li>اختاري «إضافة إلى الشاشة الرئيسية» ثم «إضافة»</li></ol>
+      <button class="btn gold" id="installNowBtn" type="button" hidden>ثبّتي التطبيق دلوقتي</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

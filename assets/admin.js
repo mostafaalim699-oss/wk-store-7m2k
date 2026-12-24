@@ -509,3 +509,14 @@
   if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', function(){ try{ wireAll(); }catch(e){} }); }
 
 })();
+
+/* QR المحل: نسخ رابط المتجر */
+(function(){
+  var b=document.getElementById('copyStoreLink'); if(!b) return;
+  b.onclick=function(){
+    var url='https://mostafaalim699-oss.github.io/wk-store-7m2k/';
+    function done(){ b.textContent='اتنسخ الرابط ✓'; setTimeout(function(){ b.textContent='نسخ رابط المتجر'; },2200); }
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done).catch(function(){ window.prompt('انسخ رابط المتجر:',url); }); }
+    else window.prompt('انسخ رابط المتجر:',url);
+  };
+})();

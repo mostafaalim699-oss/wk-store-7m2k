@@ -609,6 +609,8 @@
     b.hidden=false;
     var btn=$('#updBtn');
     if(btn) btn.onclick=function(){ wkMark(v); location.reload(); };
+    var later=$('#updLater');
+    if(later) later.onclick=function(){ b.hidden=true; };
   }
   function wkApplyUpdate(v){
     if(!v) return;
@@ -649,25 +651,75 @@
       if(wkCtrlReload) return; wkCtrlReload=true;
       wkApplyUpdate(WK_BUILD||'');
     });
+    setInterval(function(){ if(!document.hidden) wkCheck(); }, 5*60*1000);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) wkCheck(); });
     window.addEventListener('focus', function(){ wkCheck(); });
     window.addEventListener('online', function(){ wkCheck(); });
   }
+  /* ---------- تثبيت التطبيق على الشاشة الرئيسية ---------- */
   var deferredPrompt = null;
+  var installCard = $('#installCard');
   var installBtn = $('#installBtn');
-  window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault(); deferredPrompt = e;
-    if(installBtn) installBtn.hidden = false;
-  });
-  if(installBtn) installBtn.onclick = function(){
-    if(!deferredPrompt) return;
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function(){ deferredPrompt = null; installBtn.hidden = true; });
-  };
-  window.addEventListener('appinstalled', function(){ if(installBtn) installBtn.hidden = true; });
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
   var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(isIOS && !standalone && $('#iosHint')) $('#iosHint').hidden = false;
+  function installDismissed(){
+    try{ var t=+localStorage.getItem('wk_install_dismissed_at')||0; return t && (Date.now()-t < 14*24*60*60*1000); }catch(e){ return false; }
+  }
+  function showInstallCard(){
+    if(standalone || installDismissed()) return;
+    if(installCard) installCard.hidden=false;
+  }
+  function hideInstallCard(){ if(installCard) installCard.hidden=true; }
+  function promptInstall(){
+    if(!deferredPrompt){ openInstallHelp(); return; }
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(choice){
+      if(choice && choice.outcome!=='accepted'){ try{ localStorage.setItem('wk_install_dismissed_at', String(Date.now())); }catch(e){} }
+      deferredPrompt=null; hideInstallCard();
+    }).catch(function(){ deferredPrompt=null; });
+  }
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault(); deferredPrompt=e;
+    var nowBtn=$('#installNowBtn'); if(nowBtn) nowBtn.hidden=false;
+    showInstallCard();
+  });
+  if(installBtn) installBtn.onclick=promptInstall;
+  var installDismiss=$('#installDismiss');
+  if(installDismiss) installDismiss.onclick=function(){
+    try{ localStorage.setItem('wk_install_dismissed_at', String(Date.now())); }catch(e){}
+    hideInstallCard();
+  };
+  window.addEventListener('appinstalled', function(){
+    standalone=true; hideInstallCard(); closeInstallHelp();
+    try{ localStorage.removeItem('wk_install_dismissed_at'); }catch(e){}
+    toast('اتثبّت التطبيق على شاشتك ✓');
+  });
+  function openInstallHelp(){
+    var sh=$('#installSheet'); if(!sh) return;
+    var nowBtn=$('#installNowBtn'); if(nowBtn) nowBtn.hidden=!deferredPrompt;
+    sh.classList.add('on'); document.body.style.overflow='hidden';
+  }
+  function closeInstallHelp(){
+    var sh=$('#installSheet'); if(sh) sh.classList.remove('on');
+    if(!document.querySelector('.sheet.on')) document.body.style.overflow='';
+  }
+  var helpBtn=$('#installHelpBtn');
+  if(helpBtn){
+    if(standalone) helpBtn.hidden=true;
+    helpBtn.onclick=openInstallHelp;
+  }
+  var installNowBtn=$('#installNowBtn');
+  if(installNowBtn) installNowBtn.onclick=function(){ closeInstallHelp(); promptInstall(); };
+  document.querySelectorAll('[data-close-install]').forEach(function(el){ el.addEventListener('click', closeInstallHelp); });
+  if(isIOS && !standalone) showInstallCard();
+
+  /* ---------- حالة الاتصال ---------- */
+  function paintOnline(){
+    var bar=$('#offlineBar'); if(bar) bar.hidden=!!navigator.onLine;
+  }
+  window.addEventListener('offline', paintOnline);
+  window.addEventListener('online', function(){ paintOnline(); toast('رجع النت ✓ بنحدّث المنتجات'); });
+  paintOnline();
 
   renderSocial((window.SHOP||{}));
   loadData().then(function(d){ state.data = d; render(); paintCart(); renderSocial(d.shop);

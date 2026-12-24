@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إدارة المتجر">
 <meta name="theme-color" content="#231f1b">
-<link rel="stylesheet" href="assets/style.css?v=27">
+<link rel="stylesheet" href="assets/style.css?v=28">
 <style>
 body{background:#f4efe7}
 .adm{padding:16px 14px 120px;max-width:760px;margin:0 auto}
@@ -137,6 +137,15 @@ body{background:#f4efe7}
       <div class="f"><label>العنوان</label><input id="setAddr"></div>
       <button class="btn ghost" id="saveSettings" style="width:100%">حفظ الإعدادات</button>
     </div>
+    <div class="form" id="qrBox">
+      <h3>QR المحل وتثبيت التطبيق</h3>
+      <p class="hint">اطبع الملصق وحطه في المحل: العميلة تعمل سكان بالكاميرا، يفتح المتجر، وتقدر تثبّته على شاشة موبايلها. أي تحديث تنشره بعد كده يوصل تلقائيًا للي ثبّتوا التطبيق، من غير ما يعملوا سكان تاني.</p>
+      <img src="assets/qr-store.svg" alt="رمز QR لمتجر محلات وليد وكريم" style="width:190px;height:190px;display:block;margin:12px auto;background:#fff;padding:8px;border:1px solid var(--line);border-radius:16px">
+      <p class="hint" dir="ltr" style="text-align:center">https://mostafaalim699-oss.github.io/wk-store-7m2k/</p>
+      <a class="btn gold" href="qr-poster.html" target="_blank" rel="noopener" style="width:100%;margin-top:8px">🖨️ فتح ملصق QR للطباعة</a>
+      <a class="btn ghost" href="assets/qr-store.svg" download="wk-store-qr.svg" style="width:100%;margin-top:8px">تنزيل صورة QR</a>
+      <button class="btn ghost" id="copyStoreLink" type="button" style="width:100%;margin-top:8px">نسخ رابط المتجر</button>
+    </div>
     <div class="form">
       <h3>النشر</h3>
       <p class="hint">مفيش أي رمز ولا إعداد مطلوب: اضغط «نشر التغييرات» والتعديلات بتنزل المتجر على طول.</p>
@@ -151,8 +160,8 @@ body{background:#f4efe7}
   <a class="btn ghost" href="index.html" style="flex:0 0 auto;padding:14px 16px">المتجر</a>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/config.js?v=27"></script>
-<script src="assets/admin.js?v=27"></script>
+<script src="assets/config.js?v=28"></script>
+<script src="assets/admin.js?v=28"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 </body>
 </html>
