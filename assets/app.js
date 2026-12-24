@@ -708,9 +708,11 @@
     if(standalone) helpBtn.hidden=true;
     helpBtn.onclick=openInstallHelp;
   }
-  var installNowBtn=$('#installNowBtn');
-  if(installNowBtn) installNowBtn.onclick=function(){ closeInstallHelp(); promptInstall(); };
-  document.querySelectorAll('[data-close-install]').forEach(function(el){ el.addEventListener('click', closeInstallHelp); });
+  document.addEventListener('click', function(e){
+    if(e.target.closest('[data-close-install]')){ closeInstallHelp(); return; }
+    if(e.target.closest('#installNowBtn')){ closeInstallHelp(); promptInstall(); }
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeInstallHelp(); });
   if(isIOS && !standalone) showInstallCard();
 
   /* ---------- حالة الاتصال ---------- */
