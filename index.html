@@ -5,8 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>محلات وليد وكريم | استانلس ودهب صيني</title>
 <meta name="description" content="محلات وليد وكريم — حلق، سلاسل، انسيالات، كوليهات، خواتم، أساور وغوايش استانلس ودهب صيني. المنشية، الإسكندرية. توصيل أو استلام من المحل.">
-<meta name="theme-color" content="#0B1119">
-<meta name="wk-build" content="26">
+<meta name="theme-color" content="#211a12">
+<meta name="wk-build" content="27">
+<link rel="canonical" href="https://mostafaalim699-oss.github.io/wk-store-7m2k/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="محلات وليد وكريم">
+<meta property="og:title" content="محلات وليد وكريم | استانلس ودهب صيني">
+<meta property="og:description" content="حلق وسلاسل وانسيالات وكوليهات وخواتم وأساور وغوايش استانلس ودهب صيني من زنقة الستات، المنشية، الإسكندرية. توصيل أو استلام من المحل، والطلب على واتساب.">
+<meta property="og:url" content="https://mostafaalim699-oss.github.io/wk-store-7m2k/">
+<meta property="og:image" content="https://mostafaalim699-oss.github.io/wk-store-7m2k/logo.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
@@ -14,7 +23,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="وليد وكريم">
-<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/style.css?v=27">
 <link rel="stylesheet" href="assets/theme.css?v=3">
 </head>
 <body class="store">
@@ -24,6 +33,10 @@
     <button class="iconbtn" id="btnSearch" aria-label="بحث">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     </button>
+    <button class="iconbtn" id="btnFav" aria-label="المفضلة">
+      <svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.4 5 7.8 5c1.7 0 3.3.9 4.2 2.3C12.9 5.9 14.5 5 16.2 5c2.4 0 4.3 2 4.3 4.6 0 3.7-3.5 6.9-8.5 10.9z"/></svg>
+      <span class="badge" id="favCount" hidden>0</span>
+    </button>
     <button class="iconbtn" id="btnCart" aria-label="السلة">
       <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 016 0"/></svg>
       <span class="badge" id="cartCount" hidden>0</span>
@@ -32,12 +45,19 @@
 </header>
 
 <main class="wrap">
-  <div class="hero">
-    <h1>كل اللي بتدوري عليه في مكان واحد</h1>
-    <p>حلق • سلاسل • انسيالات • كوليهات • خواتم • أساور • غوايش</p>
-    <div class="tag">🚚 توصيل لكل مكان &nbsp;|&nbsp; 🏬 أو استلام من المحل</div>
-
-  </div>
+  <section class="hero" aria-label="محلات وليد وكريم">
+    <div class="hero-copy">
+      <span class="eyebrow">زنقة الستات • المنشية • الإسكندرية</span>
+      <h1>إكسسوارات تكمّل إطلالتك</h1>
+      <p>استانلس ودهب صيني: حلق، سلاسل، انسيالات، كوليهات، خواتم، أساور وغوايش — اختاري قطعتك واطلبيها على واتساب.</p>
+      <div class="hero-cta">
+        <a class="btn gold hero-btn" href="#shop">تصفحي المنتجات</a>
+        <a class="btn hero-wa" id="heroWa" href="#" target="_blank" rel="noopener">اطلبي على واتساب</a>
+      </div>
+      <div class="hero-points"><span>توصيل مجاني للأوردرات فوق 1000 جنيه</span><span>استلام من المحل</span><span>طلب سريع على واتساب</span></div>
+    </div>
+    <img class="hero-logo" src="logo.png?v=2" alt="شعار محلات وليد وكريم" loading="eager">
+  </section>
 
   <div id="offerBanner" class="offer" hidden></div>
 
@@ -52,11 +72,12 @@
     <a class="soc" data-soc="telegram" href="https://t.me/M2ks1662017" target="_blank" rel="noopener" aria-label="تيليجرام"><svg viewBox="0 0 24 24" fill="#229ED9" style="color:#229ED9"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
     <a class="soc" data-soc="whatsapp" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" fill="#25D366" style="color:#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg></a>
   </div>
-  <div class="searchbox" id="searchBox">
-    <input id="searchInput" type="search" placeholder="ابحثي باسم المنتج… مثال: سلسلة زركون" autocomplete="off">
+  <div class="searchbox on" id="searchBox" role="search">
+    <label class="sr-only" for="searchInput">ابحثي عن منتج</label><span class="search-ico" aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="ابحثي باسم المنتج… مثال: سلسلة زركون" autocomplete="off"><button id="clearSearch" type="button" aria-label="مسح البحث" hidden>✕</button>
   </div>
 
-  <div class="chips" id="chips"></div>
+  <div id="shop" class="shop-anchor"></div>
+  <div class="chips" id="chips" aria-label="أقسام المنتجات"></div>
   <div class="toolbar">
     <label class="tool"><span>الترتيب</span>
       <select id="sortSel" aria-label="ترتيب المنتجات">
@@ -66,28 +87,62 @@
         <option value="name">الاسم</option>
       </select>
     </label>
+    <label class="tool"><span>السعر</span>
+      <select id="priceSel" aria-label="فلترة حسب السعر">
+        <option value="all">كل الأسعار</option><option value="0-100">حتى 100 ج.م</option>
+        <option value="100-200">100 – 200 ج.م</option><option value="200-400">200 – 400 ج.م</option>
+        <option value="400-">أكثر من 400 ج.م</option>
+      </select>
+    </label>
+    <label class="tool"><span>الخامة</span><select id="materialSel" aria-label="فلترة حسب الخامة"><option value="all">كل الخامات</option></select></label>
     <label class="tool check"><input type="checkbox" id="onlyPhotos" checked><span>الجاهزة بصور بس</span></label>
+    <button class="tool favtool" id="favToggle" type="button" aria-pressed="false">♥ المفضلة</button>
   </div>
   <div class="resultmeta" id="resultMeta" aria-live="polite"></div>
   <div class="grid" id="grid"></div>
+  <button class="btn ghost loadmore" id="loadMore" type="button" hidden>عرض منتجات أكتر</button>
+  <section id="recentSec" class="recent" hidden><h2>شفتيها من قريب</h2><div class="recent-row" id="recentRow"></div></section>
+  <section class="trust" aria-label="طريقة الطلب">
+    <h2>اطلبي في 3 خطوات</h2>
+    <div class="trust-grid">
+      <div><b>1</b><h3>اختاري قطعتك</h3><p>تصفحي الأقسام أو ابحثي بالاسم، وضيفي اللي يعجبك للسلة.</p></div>
+      <div><b>2</b><h3>أكدي على واتساب</h3><p>ابعتّي الطلب من السلة، وهنأكد معاكي كل التفاصيل على واتساب قبل تنفيذ الطلب. رسوم التوصيل على حسب المكان وبالاتفاق، ومجانًا لو الأوردر عدّى 1000 جنيه.</p></div>
+      <div><b>3</b><h3>توصيل أو استلام</h3><p>استلمي من محلنا في زنقة الستات، المنشية، أو اختاري التوصيل.</p></div>
+    </div>
+  </section>
+  <section class="faq" aria-label="أسئلة شائعة">
+    <h2>أسئلة سريعة</h2>
+    <details><summary>أطلب إزاي؟</summary><p>ضيفي المنتجات للسلة واضغطي «إتمام الطلب على واتساب»، أو اسألي عن أي قطعة من صفحتها.</p></details>
+    <details><summary>أقدر أستلم من المحل؟</summary><p>أيوه، الاستلام من محلات وليد وكريم في زنقة الستات، المنشية، الإسكندرية.</p></details>
+    <details><summary>رسوم التوصيل كام؟</summary><p>رسوم التوصيل على حسب المكان وبالاتفاق، وبتتأكد معاكي على واتساب قبل تأكيد الطلب. ولو إجمالي الأوردر عدّى 1000 جنيه، التوصيل مجانًا. اسألينا على <a href="https://wa.me/201224075198" target="_blank" rel="noopener">01224075198</a>.</p></details>
+    <details><summary>المقاس أو الخامة مش مكتوبة، أعرفها إزاي؟</summary><p>ابعتي لنا رابط المنتج على واتساب وهنرد عليكي بالتفاصيل المتاحة.</p></details>
+  </section>
 </main>
 
 <footer>
   <b>محلات وليد وكريم</b>
+  استانلس ودهب صيني<br>
   زنقة الستات، المنشية، الإسكندرية<br>
   <a class="phone" href="tel:+201224075198" dir="ltr">01224075198</a><br>
   اطلبي أو استفسري على واتساب
   <br>
-  <a class="wa" id="footWa" href="#">💬 اطلب على واتساب</a>
+  <a class="wa" id="footWa" href="#" target="_blank" rel="noopener">💬 اطلب على واتساب</a>
+  <a class="wa tg" href="https://t.me/M2ks1662017" target="_blank" rel="noopener">تيليجرام</a>
 </footer>
 
+<nav class="bottomnav" aria-label="تنقل سريع">
+  <button type="button" data-nav="home"><span aria-hidden="true">⌂</span>الرئيسية</button>
+  <button type="button" data-nav="cats"><span aria-hidden="true">▦</span>الأقسام</button>
+  <button type="button" data-nav="fav"><span aria-hidden="true">♥</span>المفضلة</button>
+  <button type="button" data-nav="cart"><span aria-hidden="true">🛒</span>السلة <i id="navCartCount" hidden>0</i></button>
+</nav>
 <button class="fab" id="fab"><span>🛒 السلة</span><span class="b" id="fabCount">0</span></button>
 
 <!-- product sheet -->
 <div class="sheet" id="prodSheet">
   <div class="bd" data-close></div>
   <div class="pn">
-    <div class="hd"><b id="pTitle">المنتج</b><button class="close" data-close>✕</button></div>
+    <div class="hd"><b id="pTitle">المنتج</b><button class="close" data-close aria-label="إغلاق">✕</button></div>
     <div class="sc" id="pBody"></div>
     <div class="pbar">
       <button class="btn gold" id="pWa">اطلب على واتساب</button>
@@ -101,7 +156,7 @@
 <div class="sheet" id="cartSheet">
   <div class="bd" data-close></div>
   <div class="pn">
-    <div class="hd"><b>سلة الطلب</b><button class="close" data-close>✕</button></div>
+    <div class="hd"><b>سلة الطلب</b><button class="close" data-close aria-label="إغلاق">✕</button></div>
     <div class="sc" id="cartBody"></div>
     <div id="checkoutArea"></div>
   </div>
@@ -109,13 +164,13 @@
 
 <!-- photo viewer -->
 <div class="viewer" id="viewer">
-  <button class="vclose" id="vClose">✕</button>
+  <button class="vclose" id="vClose" aria-label="إغلاق الصورة">✕</button><button class="vnav prev" id="vPrev" aria-label="الصورة السابقة">‹</button><button class="vnav next" id="vNext" aria-label="الصورة التالية">›</button><div class="vcount" id="vCount"></div>
   <img id="vImg" alt="">
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="assets/config.js?v=26"></script>
-<script src="assets/app.js?v=26"></script>
+<script src="assets/config.js?v=27"></script>
+<script src="assets/app.js?v=27"></script>
 <div id="updBanner" class="updb" hidden><span>تم تحديث المتجر</span><button id="updBtn" type="button">تحديث الآن</button></div>
 </body>
 </html>
