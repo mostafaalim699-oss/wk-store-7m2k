@@ -90,7 +90,7 @@ body.store .fab{background:var(--gold-grad);color:#0B1119;box-shadow:0 10px 26px
 body.store .fab .b{background:#0B1119;color:#F3D98B}
 body.store .install{background:#FFFFFF;border-color:rgba(184,134,11,.55);color:#8A5F08}
 body.store .ioshint{background:#FFFFFF;border-color:#E6DFD1;color:#5A6673}
-body.store .social .soc{background:#FFFFFF;border:1px solid #E6DFD1;box-shadow:0 2px 8px rgba(120,95,40,.08)}
+body.store .social .soc{background:#FFFFFF;border:1px solid rgba(184,134,11,.45);box-shadow:0 4px 14px rgba(120,95,40,.14)}
 /* ألوان الأيقونات مثبتة في الكود: مش معتمدة على لون الصفحة */
 body.store #socialRow [data-soc="tiktok"] svg{fill:#010101}
 body.store #socialRow [data-soc="facebook"] svg{fill:#1877F2}

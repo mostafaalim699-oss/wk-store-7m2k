@@ -87,20 +87,36 @@
       telegram: soc.telegram,
       whatsapp: wa ? ('https://wa.me/'+wa) : ''
     };
-    /* اللي ملوش رابط حقيقي يختفي بدل ما يبان كزر معطّل */
-    var any=false;
+    /* الأيقونات ظاهرة دايمًا بطلب صاحب المحل: اللي رابطه لسه فاضي يقول «قريبًا» */
+    var names = { facebook:'الفيسبوك', tiktok:'التيك توك', instagram:'الإنستجرام', telegram:'التيليجرام', whatsapp:'الواتساب' };
     document.querySelectorAll('#socialRow [data-soc]').forEach(function(el){
-      var u = String(map[el.getAttribute('data-soc')] || '').trim();
+      var key = el.getAttribute('data-soc');
+      var u = String(map[key] || '').trim();
+      el.hidden = false;
       if(u){
-        any=true; el.hidden=false;
         el.href = u; el.target = '_blank'; el.setAttribute('rel','noopener');
-        el.removeAttribute('aria-disabled');
+        el.removeAttribute('data-soon'); el.removeAttribute('aria-disabled');
+        el.setAttribute('aria-label', names[key] || key);
       } else {
-        el.hidden=true; el.removeAttribute('href'); el.setAttribute('aria-disabled','true');
+        el.href = '#'; el.removeAttribute('target');
+        el.setAttribute('data-soon', names[key] || key);
+        el.removeAttribute('aria-disabled');
+        el.setAttribute('aria-label', (names[key] || key) + ' قريبًا');
       }
     });
     var row = document.getElementById('socialRow');
-    if(row) row.hidden = !any;
+    if(row){
+      row.hidden = false;
+      if(!row.dataset.soonBound){
+        row.dataset.soonBound = '1';
+        row.addEventListener('click', function(ev){
+          var a = ev.target.closest ? ev.target.closest('[data-soon]') : null;
+          if(!a) return;
+          ev.preventDefault();
+          toast('صفحة ' + a.getAttribute('data-soon') + ' قريبًا — تابعينا على واتساب');
+        });
+      }
+    }
   }
 
   /* ---------- render ---------- */
