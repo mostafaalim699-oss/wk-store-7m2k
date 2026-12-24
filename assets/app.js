@@ -20,7 +20,10 @@
     if(off.cats && off.cats.length && off.cats.indexOf(p.c)>-1) return true;
     return false;
   }
+  function freeOver(){ var v=state.data&&state.data.shop&&+state.data.shop.freeDeliveryOver; return v>0?v:1000; }
+  function deliveryNote(){ var t=state.data&&state.data.shop&&state.data.shop.deliveryNote; return t?String(t):'رسوم التوصيل على حسب المكان وبالاتفاق، وتُؤكد على واتساب قبل تأكيد الطلب'; }
   function effPrice(p, off){
+    if(p.p!=null && p.was!=null && +p.was>p.p && (!off || !off.pct || !inOffer(p,off))) return {now:p.p, was:+p.was};
     if(!off || !off.pct || p.p==null || !inOffer(p,off)) return {now:p.p, was:null};
     var n=Math.round((p.p*(100-off.pct)/100)/5)*5;
     if(n>=p.p) return {now:p.p, was:null};
@@ -103,7 +106,7 @@
   /* ---------- render ---------- */
   function chips(){
     var off=liveOffer();
-    var c = ['الكل'].concat(off?['__offer__']:[]).concat(state.data.cats||[]);
+    var hiddenCats=(state.data.shop&&state.data.shop.hiddenCats)||[]; var c = ['الكل'].concat(off?['__offer__']:[]).concat((state.data.cats||[]).filter(function(x){return hiddenCats.indexOf(x)<0}));
     $('#chips').innerHTML = c.map(function(x){
       var label = x==='__offer__' ? 'العروض' : x;
       var n = x==='الكل' ? state.data.products.length : x==='__offer__' ? state.data.products.filter(function(p){return inOffer(p,off)}).length : state.data.products.filter(function(p){return p.c===x}).length;
@@ -176,7 +179,9 @@
   function filtered(){
     var q = state.q.trim();
     var off=liveOffer();
+    var hiddenCats=(state.data.shop&&state.data.shop.hiddenCats)||[];
     var list=state.data.products.filter(function(p){
+      if(hiddenCats.indexOf(p.c)>-1) return false;
       if(state.cat==='__offer__'){ if(!inOffer(p,off)) return false; }
       else if(state.cat!=='الكل' && p.c!==state.cat) return false;
       if(state.onlyPhotos && !hasPhoto(p)) return false;
@@ -364,6 +369,7 @@
       + '<div class="price">'+(p.p!=null? priceHtml(p, liveOffer()) : 'اسأل عن السعر')+'</div>'
       + (p.d?'<div class="desc">'+esc(p.d)+'</div>':'')
       + specsHtml
+      + '<div class="pdelivery">🚚 التوصيل مجانًا لو الأوردر عدّى '+money(freeOver())+'، وغير كده الرسوم على حسب المكان وبالاتفاق على واتساب. أو استلمي من زنقة الستات، المنشية.</div>'
       + '<button class="favline'+(isFav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" aria-pressed="'+isFav(p.id)+'">'+(isFav(p.id)?'♥ في المفضلة':'♡ ضيفي للمفضلة')+'</button>'
       + '<div class="qty"><button id="qMinus" aria-label="نقص الكمية">−</button><span id="qNum">1</span><button id="qPlus" aria-label="زود الكمية">+</button></div>'
       + (function(){ var sim=similarTo(p); if(!sim.length) return '';
@@ -453,8 +459,13 @@
       '<div class="sum"><div class="ln"><span>إجمالي المنتجات</span><span>'+money(total)+(hasAsk?' +':'')+'</span></div>'
       + (hasAsk?'<div class="ln" style="font-size:11.5px;color:#96733f">في قطع بسعرها بيتحدد على واتساب</div>':'')
       + (state.mode==='delivery'
-          ? '<div class="ln ship"><span>رسوم التوصيل</span><span>تُحسب وتُؤكد على واتساب قبل تأكيد الطلب</span></div>'
-            + '<div class="ln tot"><span>المطلوب قبل التوصيل</span><span>'+money(total)+'</span></div>'
+          ? (total>freeOver()
+              ? '<div class="shipfree">🎉 التوصيل مجانًا لأن أوردرك عدّى '+money(freeOver())+'</div>'
+                + '<div class="ln tot"><span>المطلوب</span><span>'+money(total)+'</span></div>'
+              : '<div class="shipprog"><div class="shipmsg">ضيفي منتجات بـ '+money(freeOver()+1-total)+' كمان ويبقى التوصيل مجانًا</div>'
+                + '<div class="shipbar"><i style="width:'+Math.min(100,Math.round(total*100/freeOver()))+'%"></i></div></div>'
+                + '<div class="ln ship"><span>رسوم التوصيل</span><span>'+esc(deliveryNote())+'</span></div>'
+                + '<div class="ln tot"><span>المطلوب قبل التوصيل</span><span>'+money(total)+'</span></div>')
           : '<div class="ln tot"><span>المطلوب عند الاستلام من المحل</span><span>'+money(total)+'</span></div>')
       + '</div>'
       + '<div class="seg"><button data-mode="delivery" class="'+(state.mode==='delivery'?'on':'')+'">توصيل</button>'
@@ -465,6 +476,7 @@
       + (state.mode==='delivery' ? '<label class="fld"><span>العنوان بالتفصيل</span><input id="cAddr" placeholder="المحافظة / المنطقة / الشارع / علامة مميزة" autocomplete="street-address"></label>' : '<div style="font-size:12.5px;color:#8b8175;padding:4px 2px">الاستلام من: '+esc(S.addr)+'</div>')
       + '<label class="fld"><span>ملاحظات (اختياري)</span><textarea id="cNote" rows="2" placeholder="أي تفاصيل تحبي تضيفيها"></textarea></label>'
       + '</div>'
+      + '<p class="reassure">هنراجع معاكي الطلب والتوصيل على واتساب قبل التنفيذ، فمتقلقيش من أي تفصيلة.</p>'
       + '<div class="pbar"><button class="btn gold" id="sendOrder" style="flex:1">إتمام الطلب على واتساب</button></div>'
     ) : '';
     Object.keys(keep).forEach(function(id){ var el=document.getElementById(id); if(el) el.value=keep[id]; });
@@ -495,7 +507,7 @@
     });
     L.push('----------------------');
     L.push('إجمالي المنتجات: '+money(cartTotal()));
-    if(state.mode==='delivery') L.push('رسوم التوصيل: تُحسب وتُؤكد هنا قبل تأكيد الطلب');
+    if(state.mode==='delivery') L.push(cartTotal()>freeOver()?'التوصيل: مجانًا (الأوردر عدّى '+money(freeOver())+')':'رسوم التوصيل: على حسب المكان وبالاتفاق، وتُؤكد هنا قبل تأكيد الطلب');
     L.push('الاستلام: '+(state.mode==='delivery'?'توصيل':'استلام من المحل'));
     L.push('الاسم: '+name.trim());
     L.push('الموبايل: '+phone.trim());

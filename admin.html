@@ -40,6 +40,12 @@ body{background:#f4efe7}
 .pill{display:inline-block;font-size:10.5px;background:#f4efe7;border-radius:999px;padding:2px 8px;color:#6b6156;margin-inline-start:4px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;z-index:50}
 .hint{font-size:11.5px;color:var(--muted);line-height:1.6}
+.catbtns{display:flex;gap:5px;flex:0 0 auto}
+.catbtns button{min-width:36px;height:36px;border-radius:10px;background:#f4efe7;font-size:14px;padding:0 8px}
+.thumbs .th i{position:absolute;bottom:2px;background:rgba(0,0,0,.62);color:#fff;border-radius:7px;min-width:20px;height:20px;display:grid;place-items:center;font-size:12px;font-style:normal;cursor:pointer}
+.thumbs .th i[data-imgleft]{right:2px}.thumbs .th i[data-imgright]{left:2px}
+.thumbs .th i[data-imgmain]{top:2px;right:2px;bottom:auto;background:#b98a45}
+.thumbs .th.main{outline:3px solid #b98a45}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center;min-height:70px}
 .stat b{display:block;font-size:20px;line-height:1.2}
@@ -125,6 +131,8 @@ body{background:#f4efe7}
       <div class="f"><label>تيليجرام</label><input id="setTg" placeholder="https://t.me/…" dir="ltr"></div>
       <div class="f"><label>واتساب (رقم الطلبات)</label><input id="setWa2" placeholder="2012…" dir="ltr"></div>
       <p class="hint">حط لينك كل صفحة في الخانة بتاعتها. الأيقونات الأربعة ظاهرة في المتجر دايماً: الخانة اللي تسيبها فاضية، الأيقونة بتاعتها بتقول «قريبًا» لحد ما تحط اللينك، وبعدها بتفتح الصفحة على طول.</p>
+      <div class="f"><label>التوصيل المجاني للأوردرات فوق (جنيه)</label><input id="setFreeOver" inputmode="numeric" placeholder="1000"></div>
+      <div class="f"><label>نص سياسة التوصيل</label><textarea id="setDeliveryNote" rows="2" placeholder="رسوم التوصيل على حسب المكان وبالاتفاق، وتُؤكد على واتساب قبل تأكيد الطلب"></textarea></div>
       <div class="f"><label>اسم المحل</label><input id="setName"></div>
       <div class="f"><label>العنوان</label><input id="setAddr"></div>
       <button class="btn ghost" id="saveSettings" style="width:100%">حفظ الإعدادات</button>

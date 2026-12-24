@@ -318,3 +318,10 @@ footer a.tg{background:#229ed9;margin-inline-start:8px}
   .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.shipfree{background:#e8f6ee;border:1px solid #bfe6cf;color:#177245;font-weight:800;border-radius:13px;padding:11px 13px;margin-bottom:9px;text-align:center}
+.shipprog{background:#fbf3e2;border:1px solid #ecd9ae;border-radius:13px;padding:11px 13px;margin-bottom:9px}
+.shipmsg{font-size:12.5px;font-weight:800;color:#7a5a17;margin-bottom:8px;text-align:center}
+.shipbar{height:9px;background:#eadfce;border-radius:999px;overflow:hidden}
+.shipbar i{display:block;height:100%;background:linear-gradient(90deg,#d9b46a,#177245);border-radius:999px;transition:width .3s}
+.reassure{margin:0;padding:10px 16px 0;background:#fff;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+.pdelivery{margin-top:12px;background:#fbf3e2;border:1px solid #ecd9ae;color:#7a5a17;border-radius:13px;padding:11px 13px;font-size:12.5px;line-height:1.8;font-weight:700}
