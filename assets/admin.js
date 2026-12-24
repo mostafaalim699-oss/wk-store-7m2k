@@ -100,6 +100,7 @@
     $('#setFb').value = so.facebook || '';
     $('#setTt').value = so.tiktok || '';
     $('#setIg').value = so.instagram || '';
+    $('#setTg').value = so.telegram || (S.social&&S.social.telegram) || '';
     $('#setWa2').value = so.whatsapp || st.data.shop.wa || S.wa || '';
     $('#setName').value = st.data.shop.name || S.name || '';
     $('#setAddr').value = st.data.shop.addr || S.addr || '';
@@ -354,6 +355,7 @@
       facebook: $('#setFb').value.trim(),
       tiktok: $('#setTt').value.trim(),
       instagram: $('#setIg').value.trim(),
+      telegram: $('#setTg').value.trim(),
       whatsapp: $('#setWa2').value.trim()
     };
     persist(); toast('اتحفظ ✓');

@@ -71,12 +71,17 @@
 
 
   function renderSocial(shop){
-    var soc = (shop && shop.social) || S.social || {};
-    var wa = (shop && shop.wa) || S.wa || '';
+    var soc = {};
+    [S.social||{}, (shop && shop.social)||{}].forEach(function(src){
+      Object.keys(src).forEach(function(k){ if(String(src[k]||'').trim()) soc[k]=src[k]; });
+    });
+    if(S.social && S.social.telegram) soc.telegram=S.social.telegram;
+    var wa = S.wa || (shop && shop.wa) || '';
     var map = {
       facebook: soc.facebook,
       tiktok: soc.tiktok,
       instagram: soc.instagram,
+      telegram: soc.telegram,
       whatsapp: wa ? ('https://wa.me/'+wa) : ''
     };
     /* اللي ملوش رابط حقيقي يختفي بدل ما يبان كزر معطّل */
