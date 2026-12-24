@@ -724,9 +724,9 @@
   paintOnline();
 
   renderSocial((window.SHOP||{}));
-  loadData().then(function(d){ state.data = d; render(); paintCart(); renderSocial(d.shop);
+  loadData().then(function(d){ state.data = d; render(); paintCart(); renderSocial(d.shop); if(window.__wkHideSplash) window.__wkHideSplash();
       var pid=new URLSearchParams(location.search).get('p') || ((location.hash.match(/^#p=(.+)$/)||[])[1]||'');
       if(pid) openProduct(decodeURIComponent(pid), true);
     })
-    .catch(function(){ $('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">مش قادر أحمّل المنتجات، جرّبي تحديث الصفحة</div>'; });
+    .catch(function(){ if(window.__wkHideSplash) window.__wkHideSplash(); $('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">مش قادر أحمّل المنتجات، جرّبي تحديث الصفحة</div>'; });
 })();
