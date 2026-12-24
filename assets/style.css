@@ -50,7 +50,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(251,248,244,.94);backdro
 .card:active .ph img{transform:scale(1.03)}
 .card .cnt{position:absolute;bottom:8px;left:8px;background:rgba(35,31,27,.72);color:#fff;font-size:10.5px;padding:3px 8px;border-radius:999px}
 .card .body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
-.card .nm{font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.card .nm{display:block;font-size:14px;font-weight:700;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:41px;overflow-wrap:break-word}
 .card .ct{font-size:10.5px;color:var(--muted)}
 .card .row{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px}
 .card .pr{font-size:14px;font-weight:800;color:var(--gold-d)}
@@ -64,12 +64,12 @@ header{position:sticky;top:0;z-index:40;background:rgba(251,248,244,.94);backdro
 .sheet.on{display:block}
 .sheet .bd{position:absolute;inset:0;background:rgba(25,20,15,.45);opacity:0;transition:opacity .2s}
 .sheet.on .bd{opacity:1}
-.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:94vh;background:var(--bg);border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:94vh;max-height:94dvh;background:var(--bg);border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;overflow:hidden}
 .sheet.on .pn{transform:translateY(0)}
 .pn .hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff}
 .pn .hd b{font-size:15px}
 .pn .sc{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
-.close{width:34px;height:34px;border-radius:50%;background:#f3eee6;display:grid;place-items:center;font-size:18px;color:#6b6156}
+.close{width:40px;height:40px;flex:0 0 auto;cursor:pointer;border-radius:50%;background:#f3eee6;display:grid;place-items:center;font-size:18px;color:#6b6156}
 
 /* product */
 .gal{position:relative;background:#efe9df}
@@ -337,7 +337,9 @@ footer a.tg{background:#229ed9;margin-inline-start:8px}
 .offlinebar{background:#fff7e6;border:1px solid #ecd9ae;color:#7a5a17;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.7;margin:12px 0 2px}
 .offlinebar[hidden]{display:none}
 .footinstall{margin-top:12px;background:transparent;border:1px solid var(--gold);color:var(--gold-d);border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
-.installhelp{line-height:1.9;font-size:14px}
+.installhelp{line-height:1.9;font-size:14px;padding:16px 18px 22px;box-sizing:border-box;overflow-wrap:break-word}
+.installhelp p{margin:0 0 6px}
+.installhelp .installclose{margin-top:10px;background:#fff;border:1px solid var(--line);color:var(--ink)}
 .installhelp h3{margin:16px 0 4px;font-size:15px}
 .installhelp ol{margin:4px 0;padding-inline-start:22px}
 .installhelp .btn{width:100%;margin-top:16px;padding:13px;border-radius:13px;font-weight:900}
