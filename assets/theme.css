@@ -121,3 +121,28 @@ body.store .obfit{background:#F1ECE4}
   background:#0B1119;color:#F5EFE0;border:1px solid rgba(212,175,55,.55);border-radius:14px;padding:11px 13px;font-size:13px;font-weight:700;
   box-shadow:0 10px 28px rgba(11,17,25,.35)}
 .updb button{background:var(--gold-grad);color:#0B1119;border:0;border-radius:10px;padding:8px 14px;font-family:inherit;font-weight:800;font-size:13px}
+
+/* ===== لمسة احترافية إضافية + هيكل تحميل ===== */
+body.store .hero{border-radius:26px;padding:26px;box-shadow:0 18px 44px rgba(120,95,40,.13);background:linear-gradient(135deg,#ffffff,#fdf8ec 58%,#f7ecd2)}
+body.store .hero h1{letter-spacing:-.02em}
+body.store .hero-logo{filter:drop-shadow(0 16px 30px rgba(120,95,40,.25))}
+body.store .btn{border-radius:999px;transition:transform .15s ease,box-shadow .15s ease}
+body.store .btn:active{transform:scale(.98)}
+body.store .hero-btn{box-shadow:0 10px 24px rgba(184,134,11,.30)}
+body.store .searchbox{box-shadow:0 10px 28px rgba(120,95,40,.10);border-radius:999px}
+body.store .searchbox input{border-radius:999px}
+body.store .chip{border-radius:999px;transition:transform .15s ease}
+body.store .chip:active{transform:scale(.97)}
+body.store .card{border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(120,95,40,.08);transition:transform .18s ease,box-shadow .18s ease}
+@media(hover:hover){body.store .card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(120,95,40,.15)}}
+body.store .card .ph img{transition:transform .35s ease}
+@media(hover:hover){body.store .card:hover .ph img{transform:scale(1.04)}}
+body.store .bottomnav{backdrop-filter:blur(14px);background:rgba(255,255,255,.88);border-top:1px solid rgba(212,175,55,.35);box-shadow:0 -10px 30px rgba(11,17,25,.10)}
+body.store .trust,body.store .faq{border-radius:24px;box-shadow:0 12px 32px rgba(120,95,40,.09)}
+body.store .skel{pointer-events:none}
+body.store .skel .ph,body.store .skl{background:linear-gradient(100deg,#efe8da 40%,#f8f3e8 50%,#efe8da 60%);background-size:200% 100%;animation:wkShine 1.3s linear infinite}
+body.store .skl{height:14px;border-radius:99px;margin:12px 14px 0}
+body.store .skl.w70{width:70%}body.store .skl.w45{width:45%}
+body.store .skl.btn{height:38px;margin:16px 14px 14px;border-radius:999px}
+@keyframes wkShine{from{background-position:180% 0}to{background-position:-20% 0}}
+@media (prefers-reduced-motion:reduce){body.store .skel .ph,body.store .skl{animation:none}body.store .card,body.store .btn,body.store .chip{transition:none}}
