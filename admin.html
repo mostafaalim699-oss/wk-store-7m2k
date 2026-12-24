@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إدارة المتجر">
 <meta name="theme-color" content="#231f1b">
-<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/style.css?v=27">
 <style>
 body{background:#f4efe7}
 .adm{padding:16px 14px 120px;max-width:760px;margin:0 auto}
@@ -40,6 +40,28 @@ body{background:#f4efe7}
 .pill{display:inline-block;font-size:10.5px;background:#f4efe7;border-radius:999px;padding:2px 8px;color:#6b6156;margin-inline-start:4px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;z-index:50}
 .hint{font-size:11.5px;color:var(--muted);line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center;min-height:70px}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat span{font-size:11px;color:var(--muted);font-weight:700}
+.stat.warn b{color:#b3261e}
+.stat.on{border-color:var(--gold);background:#fbf3e2}
+.admtools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.admtools select{width:100%;padding:11px;border-radius:11px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13px}
+.quickfilters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.quickfilters::-webkit-scrollbar{display:none}
+.qf{white-space:nowrap;padding:9px 13px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:800;font-size:12.5px;min-height:40px}
+.qf.on{background:var(--ink);color:#fff}
+.previewwrap{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start;margin:12px 0}
+.previewcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.previewcard img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#f1ece4}
+.previewcard .pb{padding:9px}
+.previewcard .pn2{font-size:13px;font-weight:800;line-height:1.4;min-height:36px}
+.previewcard .pc{font-size:11px;color:var(--muted)}
+.previewcard .pp{font-weight:900;color:var(--gold-d);margin-top:4px}
+.warnbox{background:#fff7e6;border:1px solid #ecd9ae;color:#7a5a17;border-radius:13px;padding:11px 13px;font-size:12.5px;line-height:1.8}
+.warnbox:empty{display:none}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.previewwrap{grid-template-columns:128px 1fr}}
 </style>
 </head>
 <body>
@@ -58,8 +80,23 @@ body{background:#f4efe7}
     <button data-tab="settings">إعدادات</button>
   </div>
   <div id="tab-products">
+    <div class="stats" id="admStats" aria-label="مؤشرات المنتجات"></div>
     <div class="form">
-      <input id="admSearch" placeholder="ابحث في المنتجات…" style="width:100%;padding:11px;border-radius:11px;border:1px solid var(--line);background:#fff;outline:none">
+      <input id="admSearch" type="search" placeholder="ابحث باسم المنتج أو القسم…" aria-label="بحث في المنتجات" style="width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#fff;outline:none">
+      <div class="quickfilters" id="quickFilters" style="margin-top:10px">
+        <button class="qf on" type="button" data-afilter="all">الكل</button>
+        <button class="qf" type="button" data-afilter="nophoto">ناقص صورة</button>
+        <button class="qf" type="button" data-afilter="noprice">ناقص سعر</button>
+        <button class="qf" type="button" data-afilter="nospecs">ناقص خامة/مقاس</button>
+        <button class="qf" type="button" data-afilter="ready">جاهز للبيع</button>
+        <button class="qf" type="button" data-afilter="out">خلص حاليًا</button>
+      </div>
+      <div class="admtools">
+        <select id="admCatFilter" aria-label="فلترة بالقسم"><option value="all">كل الأقسام</option></select>
+        <select id="admStockFilter" aria-label="فلترة بالتوفر"><option value="all">كل حالات التوفر</option><option value="in">متوفر</option><option value="out">خلص حاليًا</option></select>
+      </div>
+      <button class="btn ghost" id="exportBtn2" type="button" style="width:100%;margin-top:10px">تنزيل نسخة احتياطية JSON</button>
+      <p class="hint" style="margin:8px 0 0">النسخة الاحتياطية فيها بيانات المتجر العامة بس، من غير كود الدخول أو أي رموز.</p>
     </div>
     <button class="btn primary" id="newProd" style="width:100%;margin-bottom:12px">+ منتج جديد</button>
     <div id="plist"></div>
@@ -106,8 +143,8 @@ body{background:#f4efe7}
   <a class="btn ghost" href="index.html" style="flex:0 0 auto;padding:14px 16px">المتجر</a>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/config.js?v=26"></script>
-<script src="assets/admin.js?v=26"></script>
+<script src="assets/config.js?v=27"></script>
+<script src="assets/admin.js?v=27"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 </body>
 </html>
