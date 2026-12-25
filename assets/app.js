@@ -1188,5 +1188,15 @@
         });
       });
   }
+  /* زر السلة العايم: يختفي وهو فوق كارت التثبيت، ويرجع لما الكارت يطلع من الشاشة */
+  (function(){
+    var card=$('#installCard');
+    if(!card || !('IntersectionObserver' in window)) return;
+    try{
+      new IntersectionObserver(function(es){
+        es.forEach(function(e){ document.body.classList.toggle('fab-hold', !!e.isIntersecting); });
+      },{threshold:0.04}).observe(card);
+    }catch(e){}
+  })();
   startStore();
 })();
