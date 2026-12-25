@@ -477,7 +477,7 @@
     var inCats=view==='cats';
     var inCat=view==='cat'||view==='fav'||view==='offers';
     var inHome=view==='home';
-    ['.hero','#offerBanner','#homeHeaderTop','#homeAdsTop','#installCard','#socialRow','#homeExtras','.trust','.faq','footer'].forEach(function(sel){
+    ['.hero','#offerBanner','#homeHeaderTop','#homeIntroCard','#homeAdsTop','#installCard','#socialRow','#homeExtras','.trust','.faq','footer'].forEach(function(sel){
       document.querySelectorAll(sel).forEach(function(el){ el.classList.toggle('viewhide', !inHome); });
     });
     /* الرئيسية إعلانات بس: مفيش بحث منتجات ولا شبكة منتجات فيها.
