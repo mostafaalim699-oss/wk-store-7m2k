@@ -895,8 +895,8 @@
       + (state.mode==='delivery' ? '<label class="fld"><span>العنوان بالتفصيل</span><input id="cAddr" placeholder="المحافظة / المنطقة / الشارع / علامة مميزة" autocomplete="street-address"></label>' : '<div style="font-size:12.5px;color:#8b8175;padding:4px 2px">الاستلام من: '+esc(S.addr)+'</div>')
       + '<label class="fld"><span>ملاحظات (اختياري)</span><textarea id="cNote" rows="2" placeholder="أي تفاصيل تحبي تضيفيها"></textarea></label>'
       + '</div>'
-      + '<p class="reassure">هنراجع معاكي الطلب والتوصيل على واتساب قبل التنفيذ، فمتقلقيش من أي تفصيلة.</p>'
-      + '<div class="pbar"><button class="btn gold" id="sendOrder" style="flex:1">إتمام الطلب على واتساب</button></div>')
+      + '<p class="reassure">هنكلمك على واتساب لتأكيد الطلب والتوصيل قبل التنفيذ.</p>'
+      + '<div class="pbar"><button class="btn gold" id="sendOrder" style="flex:1">إتمام الطلب</button></div>')
     ) : '';
     Object.keys(keep).forEach(function(id){ var el=document.getElementById(id); if(el) el.value=keep[id]; });
     ['cName','cPhone','cAddr','cNote'].forEach(function(id){
@@ -921,6 +921,9 @@
     if(!/^01[0125]\d{8}$/.test(ph)){ toast('اكتبي رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 01'); var pe=$('#cPhone'); pe.setAttribute('aria-invalid','true'); pe.focus(); return; }
     phone=ph;
     if(state.mode==='delivery' && addr.trim().length<6){ toast('اكتبي العنوان بالتفصيل للتوصيل'); $('#cAddr').focus(); return; }
+    submitOrder(items,name,phone,addr,note);
+  }
+  function sendOrderWhatsApp(items,name,phone,addr,note,go){
     var L = [];
     L.push('طلب جديد من متجر ' + (S.name||''));
     L.push('----------------------');
@@ -939,7 +942,46 @@
     L.push('الموبايل: '+phone.trim());
     if(state.mode==='delivery') L.push('العنوان: '+addr.trim());
     if(note.trim()) L.push('ملاحظات: '+note.trim());
-    window.open('https://wa.me/'+(S.wa||'')+'?text='+encodeURIComponent(L.join('\n')),'_blank');
+    var wurl='https://wa.me/'+(S.wa||'')+'?text='+encodeURIComponent(L.join('\n'));
+    if(go){ location.href=wurl; } else { window.open(wurl,'_blank'); }
+  }
+
+  /* ---------- أوردر داخلي: بيتسجل في المتجر وبيوصل إشعار لصاحب المحل ---------- */
+  function orderPayload(items,name,phone,addr,note){
+    return { cid:'c'+Date.now()+Math.random().toString(36).slice(2,7),
+      name:name.trim(), phone:phone, mode:state.mode, addr:addr.trim(), note:note.trim(),
+      items: items.map(function(i){ var e=effPrice(i.p,liveOffer()); return {n:i.p.n,q:i.q,pr:(e.now==null?null:e.now)}; }) };
+  }
+  function orderDone(j){
+    state.cart = {}; save('wk_cart_v1', state.cart);
+    try{ save('wk_last_order_v1', {id:j.id,tok:j.tok,total:j.total,ts:Date.now()}); }catch(e){}
+    var inv = location.origin + '/invoice.html?t=' + encodeURIComponent(j.tok||'');
+    var cb=$('#cartBody'), ca=$('#checkoutArea');
+    if(cb) cb.innerHTML = '<div class="odone"><div class="odone-ic">✓</div>'
+      + '<h3>تم استلام طلبك</h3>'
+      + '<p class="odone-no">رقم الطلب <b dir="ltr">'+esc(j.id||'')+'</b></p>'
+      + '<p class="odone-tot">الإجمالي '+money(j.total)+'</p>'
+      + '<p class="reassure" style="margin-top:8px">هنكلمك على واتساب لتأكيد التفاصيل والتوصيل.</p>'
+      + '<a class="btn ghost" href="'+esc(inv)+'" target="_blank" rel="noopener" style="width:100%;margin-top:6px">عرض الفاتورة</a></div>';
+    if(ca) ca.innerHTML = '<div class="pbar"><button class="btn gold" id="ordDone" style="flex:1">تمام</button></div>';
+    var d=$('#ordDone'); if(d) d.onclick=function(){ backOrClose(); };
+    $('#cartCount').hidden=true; $('#fab').classList.remove('on'); var nc=$('#navCartCount'); if(nc) nc.hidden=true;
+    var fc=$('#fabCount'); if(fc) fc.textContent='0';
+    toast('تم تسجيل طلبك ✓');
+  }
+  function submitOrder(items,name,phone,addr,note){
+    var btn=$('#sendOrder'); if(btn){ btn.disabled=true; btn.textContent='بنسجّل طلبك…'; }
+    var fallback=function(){
+      if(btn){ btn.disabled=false; btn.textContent='إتمام الطلب'; }
+      toast('بنكمّل الطلب على واتساب');
+      sendOrderWhatsApp(items,name,phone,addr,note,true);
+    };
+    if(!S.cloud){ fallback(); return; }
+    var body = { action:'order', order: orderPayload(items,name,phone,addr,note) };
+    fetch(S.cloud,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(j && j.ok){ orderDone(j); } else { fallback(); } })
+      .catch(fallback);
   }
   function orderOne(){
     var p = state.cur; if(!p) return;
