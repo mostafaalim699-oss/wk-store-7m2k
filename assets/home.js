@@ -90,7 +90,10 @@
   function allHead(){
     if(document.getElementById('hAllHead')) return;
     var chips=document.getElementById('chips'); if(!chips) return;
-    chips.parentNode.insertBefore(el('<div class="hhead" id="hAllHead"><h2>كل المنتجات</h2><span id="hAllCount"></span></div>'), chips);
+    var head=el('<div class="hhead" id="hAllHead"><h2>كل المنتجات</h2><span id="hAllCount"></span></div>');
+    var g=document.getElementById('grid');
+    if(g && g.classList.contains('viewhide')) head.classList.add('viewhide');
+    chips.parentNode.insertBefore(head, chips);
   }
   function paintCount(){
     var c=document.getElementById('hAllCount'); var m=document.getElementById('resultMeta');
