@@ -425,7 +425,11 @@
     var scopeTxt = (scopeCats.length && allCats.length && scopeCats.length<allCats.length)
       ? 'خصم '+off.pct+'% على '+scopeCats.join('، ')+(scopeCats.length===1?' بس':'')
       : (off.pct? 'خصم '+off.pct+'% على كل الأقسام' : '');
-    var body='<div class="obcopy">'+esc(off.copy||scopeTxt)+'</div>'
+    var copyTxt=String(off.copy||scopeTxt||'');
+    var m=copyTxt.match(/^\s*خصم\s*([0-9]+)\s*%\s*(?:على\s*)?(.*)$/);
+    var body=(m
+        ? '<div class="obcopy"><b class="obpct">خصم '+esc(m[1])+'%</b>'+(m[2]?'<span class="obsub">على '+esc(m[2])+'</span>':'')+'</div>'
+        : '<div class="obcopy"><b class="obpct">'+esc(copyTxt)+'</b></div>')
       + '<div class="obfoot"><button class="obbtn" data-offer>شوفي العروض</button></div>';
     if(!imgs.length){ el.className='offer'; el.innerHTML=body; el.hidden=false; obStop(); return; }
     var slides=imgs.map(function(src,i){
