@@ -310,7 +310,7 @@ footer a.tg{background:#229ed9;margin-inline-start:8px}
 .bottomnav{display:none}
 @media(max-width:760px){
   body.store{padding-bottom:76px}
-  .bottomnav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:46;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 36px rgba(45,32,14,.22);padding:6px}
+  .bottomnav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:46;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 36px rgba(45,32,14,.22);padding:6px}
   .bottomnav button{position:relative;min-height:52px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:800;color:#5b5348}
   .bottomnav button span{font-size:18px;line-height:1}
   .bottomnav button:active{background:#f6efe2}
