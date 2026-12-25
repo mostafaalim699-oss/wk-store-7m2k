@@ -328,3 +328,15 @@ body.store #freeShipCard .obcopy{padding:18px 16px 18px}
 #catBack{position:sticky;top:calc(var(--wkHeadH,65px) + 8px);z-index:45;display:flex;align-items:center;gap:5px;width:max-content;margin-block:6px 10px;margin-inline-start:0;margin-inline-end:auto;height:32px;padding:0 13px;border-radius:999px;border:1px solid rgba(184,134,11,.5);background:#FFF8E8;color:#7A5200;font:inherit;font-size:13px;font-weight:800;line-height:1;box-shadow:0 4px 14px rgba(22,32,43,.10);cursor:pointer}
 #catBack[hidden]{display:none!important}
 #catBack:active{transform:scale(.96)}
+
+/* شريط التحديث: رفيع في الـflow تحت الهيدر ومش بيغطي حاجة */
+body.store .updb{position:static;left:auto;right:auto;bottom:auto;z-index:auto;margin:6px 0 8px;padding:8px 11px;font-size:12.5px;border-radius:12px;box-shadow:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+body.store .updb>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.store .updb button{padding:6px 11px;font-size:12px;border-radius:9px;white-space:nowrap;flex:0 0 auto}
+/* زر السلة العايم: صغير ومش بيغطي المحتوى */
+body.store .fab{width:48px;height:48px;padding:0;border-radius:50%;justify-content:center;gap:0;font-size:0;overflow:visible}
+body.store .fab .ico{width:21px;height:21px;display:block}
+body.store .fab .b{position:absolute;top:-4px;inset-inline-end:-4px;min-width:19px;height:19px;padding:0 4px;border-radius:999px;display:grid;place-items:center;font-size:11px;line-height:1;font-weight:800}
+/* هيكل تحميل السعر — ممنوع أي رقم قبل ما الأسعار توصل */
+.psk{display:inline-block;width:62px;height:13px;border-radius:6px;background:linear-gradient(90deg,#EFE6D6 0%,#F8F2E7 50%,#EFE6D6 100%);background-size:200% 100%;animation:wksk 1.15s linear infinite;vertical-align:middle}
+@keyframes wksk{from{background-position:0 0}to{background-position:-200% 0}}
