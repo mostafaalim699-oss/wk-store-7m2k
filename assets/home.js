@@ -39,10 +39,29 @@
       var im=firstImg[c] ? '<img src="'+esc(firstImg[c])+'" alt="" decoding="async">' : '<img src="logo.png" alt="" style="object-fit:contain;padding:6px">';
       return '<button class="ctile" type="button" data-cat="'+esc(c)+'"><span class="cth">'+im+'</span><b>'+esc(c)+'</b><i>'+count[c]+' قطعة</i></button>';
     }).join('');
-    var sec=el('<section class="hcats" id="hCats"><div class="hhead"><h2>الأقسام</h2><span>'+prods.length+' منتج</span></div><div class="cgrid">'+tiles+'</div></section>');
+    /* كارتين مميزين في أول الشبكة: كل المنتجات + العروض */
+    var special='<button class="ctile csp" type="button" data-go="all">'
+        +'<span class="cth"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="2.2"/><rect x="13.5" y="2.5" width="8" height="8" rx="2.2"/><rect x="2.5" y="13.5" width="8" height="8" rx="2.2"/><rect x="13.5" y="13.5" width="8" height="8" rx="2.2"/></svg></span>'
+        +'<b>كل المنتجات</b></button>'
+      +'<button class="ctile csp" type="button" data-go="offers">'
+        +'<span class="cth"><span class="csp-pct" aria-hidden="true">%</span></span>'
+        +'<b>العروض</b></button>';
+    var sec=el('<section class="hcats" id="hCats"><div class="hhead"><h2>الأقسام</h2><span>'+prods.length+' منتج</span></div><div class="cgrid">'+special+tiles+'</div></section>');
     host.appendChild(sec);
+    function jumpToProducts(){
+      var t=document.getElementById('hAllHead')||document.querySelector('.toolbar')||document.getElementById('grid');
+      if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+    }
     sec.addEventListener('click', function(e){
       var t=e.target.closest('.ctile'); if(!t) return;
+      var go=t.getAttribute('data-go');
+      if(go==='all'){ jumpToProducts(); return; }
+      if(go==='offers'){
+        var chipOff=document.querySelector('#chips .chip[data-cat="__offer__"]');
+        if(chipOff) chipOff.click();
+        else { var ob=document.querySelector('[data-offer]'); if(ob) ob.click(); }
+        return;
+      }
       var c=t.getAttribute('data-cat');
       var chip=document.querySelector('#chips .chip[data-cat="'+c.replace(/"/g,'\\"')+'"]');
       if(chip){ chip.click(); }
