@@ -1,5 +1,5 @@
-var CACHE = 'wk-v55';
-var BUILD='69';
+var CACHE = 'wk-v57';
+var BUILD='71';
 var SHELL = ['./','index.html','admin.html','assets/style.css','assets/theme.css','assets/app.js','assets/home.js','assets/home.css','assets/config.js','assets/admin.js','data.json','manifest.json','manifest-admin.json','icon-192.png','icon-512.png','icon-180.png','favicon-32.png','favicon-64.png','logo.png','img/header-home.svg','assets/qr-store.svg','qr-poster.html','offline.html'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
