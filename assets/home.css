@@ -178,3 +178,5 @@ body.store .similar-card b{font-size:12.5px}
 .toolbar-mini select{font-size:11.5px}
 /* منع تكرار عدّاد المنتجات في الرئيسية (العنوان فوق بيعرضه) */
 #hAllHead ~ #resultMeta{display:none}
+/* شيل صف شيبس الأقسام الأفقي: الأقسام بقت شبكة كروت فوق المنتجات */
+#chips{display:none!important}
