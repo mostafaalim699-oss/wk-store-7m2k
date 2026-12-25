@@ -343,3 +343,11 @@ body.store .fab .b{position:absolute;top:-4px;inset-inline-end:-4px;min-width:19
 
 /* زر السلة العايم يختفي وهو فوق كارت التثبيت */
 body.fab-hold .fab{display:none!important}
+
+/* ---------- تأكيد الأوردر داخل السلة ---------- */
+.odone{text-align:center;padding:16px 6px 4px}
+.odone-ic{width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#d9b877,#b98a45);color:#fff;font-size:34px;line-height:1;display:grid;place-items:center;margin:0 auto 12px;box-shadow:0 8px 20px rgba(185,138,69,.35)}
+.odone h3{margin:0 0 6px;font-size:19px}
+.odone-no{margin:0;font-size:13px;color:#6b6156}
+.odone-no b{font-size:16px;color:#231f1b;letter-spacing:.5px}
+.odone-tot{margin:8px 0 0;font-size:15px;font-weight:700;color:#231f1b}
