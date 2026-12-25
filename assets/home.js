@@ -18,7 +18,8 @@
     var cta=el('<div class="hcta"><button class="hbtn gold" id="hGoCats" type="button">تصفّحي الأقسام</button>'
       +'<a class="hbtn ghost" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">اطلبي على واتساب</a></div>');
     var tr=el('<div class="htrust"><span>🚚 توصيل لكل مكان</span><span>🏬 استلام من المحل</span></div>');
-    card.appendChild(cta); card.appendChild(tr);
+    if(!card.querySelector('.hcta')) card.appendChild(cta);
+    if(!card.querySelector('.htrust')) card.appendChild(tr);
     var go=document.getElementById('hGoCats');
     if(go) go.onclick=function(){ var b=document.querySelector('[data-nav="cats"]'); if(b) b.click(); else scrollTo('#shop'); };
   }
