@@ -25,7 +25,7 @@
 
   function catsSection(d){
     if(document.getElementById('hCats')) return;
-    var host=document.getElementById('catsView'); if(!host) return;
+    var host=document.getElementById('catsHost')||document.getElementById('catsView'); if(!host) return;
     var prods=d.products||[];
     var order=(d.cats&&d.cats.length)?d.cats:[];
     if(!order.length){ order=[]; prods.forEach(function(p){ if(order.indexOf(p.c)<0) order.push(p.c); }); }
