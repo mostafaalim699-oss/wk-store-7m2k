@@ -543,6 +543,8 @@
     });
   }
   /* مكان السكرول لكل تاب/قسم عشان الرجوع ميرجّعش لفوق */
+  function setHeadH(){ try{ var h=document.querySelector('header'); if(h){ var v=Math.round(h.getBoundingClientRect().height); if(v>0) document.documentElement.style.setProperty('--wkHeadH',v+'px'); } }catch(e){} }
+  setHeadH(); window.addEventListener('resize',setHeadH); window.addEventListener('orientationchange',setHeadH);
   var scrollMem={};
   function viewKeyOf(){
     var k=state.view||'home';
@@ -578,6 +580,7 @@
     ['#catsHost','#hAllHead'].forEach(function(sel){
       var el=$(sel); if(el) el.classList.toggle('viewhide', !inCats);
     });
+    var cb=$('#catBack'); if(cb) cb.hidden=!(view==='cat'||view==='offers'||view==='fav');
     var rs=$('#recentSec'); if(rs) rs.classList.toggle('viewhide', inHome||inCats);
     var cv=$('#catsView'); if(cv) cv.hidden=!inCats;
     var ch=$('#catHead');
@@ -586,7 +589,7 @@
       ch.hidden=!(view==='fav'||view==='offers');
       if(inCat){
         $('#catTitle').textContent=view==='fav'?'المفضلة':(view==='offers'||state.cat==='__offer__')?'العروض':state.cat;
-        var back=ch.querySelector('[data-go-cats]'); if(back){ back.textContent=view==='offers'?'→ الرئيسية':'→ الأقسام'; back.toggleAttribute('data-go-home',view==='offers'); if(view!=='offers') back.removeAttribute('data-go-home'); }
+        var back=ch.querySelector('[data-go-cats]'); if(back){ back.textContent=view==='offers'?'→ الرئيسية':'→ الأقسام'; back.toggleAttribute('data-go-home',view==='offers'); if(view!=='offers') back.removeAttribute('data-go-home'); back.hidden=true; }
       }
     }
     if(state.data){ chips(); grid(); renderRecent(); }
