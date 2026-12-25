@@ -1,6 +1,6 @@
-var CACHE = 'wk-v92';
+var CACHE = 'wk-v93';
 var BUILD='120';
-var SHELL = ['./','index.html','admin.html','assets/style.css','assets/theme.css','assets/app.js','assets/home.js','assets/home.css','assets/fonts.css','assets/config.js','assets/admin.js','data.json','manifest.json','manifest-admin.json','icon-192.png?v=2','icon-512.png?v=2','icon-180.png?v=2','icon-maskable-512.png?v=2','favicon-32.png','favicon-64.png','logo.png','img/header-home.svg','assets/qr-store.svg','qr-poster.html','offline.html'];
+var SHELL = ['./','index.html','admin.html','assets/style.css','assets/theme.css','assets/app.js','assets/home.js','assets/home.css','assets/fonts.css','assets/config.js','assets/admin.js','data.json','manifest.json','manifest-admin.json','icon-192.png?v=2','icon-512.png?v=2','icon-180.png?v=2','icon-maskable-512.png?v=2','favicon-32.png','favicon-64.png','logo.png','img/header-home.svg','assets/qr-store.svg','qr-poster.html','offline.html','orders.html','invoice.html','assets/orders.js','assets/invoice.js','assets/install-admin.js','icon-admin-192.png','icon-admin-512.png','icon-admin-180.png','icon-admin-32.png','icon-admin-maskable-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
     return Promise.all(SHELL.map(function(u){ return c.add(new Request(u,{cache:'reload'})).catch(function(){}); }));
@@ -26,6 +26,13 @@ self.addEventListener('fetch', function(e){
   /* نسخة المتجر: دايماً من الشبكة */
   if(/version\.json/.test(url.pathname)){
     e.respondWith(fetch(req,{cache:'no-store'}).catch(function(){ return new Response('{"v":"'+BUILD+'"}',{headers:{'Content-Type':'application/json'}}); }));
+    return;
+  }
+  /* صفحات الإدارة: من الشبكة دايماً — مفيش نسخة قديمة */
+  if(/\/(admin|orders|invoice)\.html$/.test(url.pathname)){
+    e.respondWith(fetch(req,{cache:'no-store'}).catch(function(){
+      return caches.match('offline.html').then(function(o){ return o || Response.error(); });
+    }));
     return;
   }
   /* الصور: من الكاش الأول */
