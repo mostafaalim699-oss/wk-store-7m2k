@@ -279,3 +279,7 @@ body.store .hhead h2,
 body.store .hero h2{font-family:'Amiri',serif;font-weight:700;letter-spacing:0}
 body.store .home-intro-card h2{font-size:clamp(22px,5.9vw,28px);line-height:1.5;color:#FFFDF6;text-shadow:0 2px 12px rgba(0,0,0,.72)}
 body.store .home-intro-cats{font-family:'Tajawal',sans-serif;font-weight:700;color:#F7F1E6;font-size:13px;line-height:1.7}
+
+/* ===== تاب الأقسام: شيل المسافة الفاضية بين العنوان وأول قسم ===== */
+body.store #catsView.catsview{padding-bottom:0;margin-bottom:0}
+body.store #catsHost .hcats:first-child .hhead{margin-top:2px}
