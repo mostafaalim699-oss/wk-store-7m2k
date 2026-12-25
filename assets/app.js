@@ -1,6 +1,6 @@
 (function(){
   var S = window.SHOP || {};
-  var state = { data:null, pricesReady:false, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery', cust:load('wk_cust_v1',null), coupon:null };
+  var state = { data:null, pricesReady:false, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery', cust:load('wk_cust_v1',null), coupon:null, sizes:load('wk_sizes_v1',{}) };
   var $ = function(s,r){ return (r||document).querySelector(s); };
   state.form = load('wk_form_v1',{});
   function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v||d; }catch(e){ return d; } }
@@ -765,6 +765,10 @@
       + '<p class="pdesc">'+esc(descOf(p))+'</p>'
       + (p.d?'<div class="desc">'+esc(p.d)+'</div>':'')
       + specsHtml
+      + (isRing(p) ? '<div class="sizesel"><div class="szh"><span>مقاس الخاتم</span>'
+          + '<a href="sizes.html?p='+encodeURIComponent(p.id)+'" target="_blank" rel="noopener">اعرف مقاسك ↗</a></div>'
+          + '<div class="szchips">'+szChips(p.id)+'</div>'
+          + '<div class="szhint" id="szHint">'+(szOf(p.id)?('المقاس المختار: '+szOf(p.id)):'اختاري مقاسك — ده مطلوب قبل الإضافة للسلة')+'</div></div>' : '')
       + '<div class="buybox">'
       +   '<div class="qtyline"><span class="qlab">الكمية</span><div class="qty"><button id="qMinus" aria-label="نقص الكمية">−</button><span id="qNum">1</span><button id="qPlus" aria-label="زود الكمية">+</button></div></div>'
       +   '<button class="btn gold buyadd" id="pAdd">أضف للسلة</button>'
@@ -789,7 +793,11 @@
     if(addBtn){
       addBtn.disabled=(p.s===0);
       addBtn.textContent=(p.s===0?'خلص حاليًا':'أضف للسلة');
-      addBtn.onclick=function(){ if(state.cur){ addToCart(state.cur.id, state.qty); backOrClose(); } };
+      addBtn.onclick=function(){
+        if(!state.cur) return;
+        if(isRing(state.cur) && !szOf(state.cur.id)){ toast('اختاري مقاس الخاتم الأول'); var h=$('#szHint'); if(h){ h.classList.add('warn'); } return; }
+        addToCart(state.cur.id, state.qty); backOrClose();
+      };
     }
     var waBtn=$('#pWa'); if(waBtn) waBtn.onclick=orderOne;
     var shBtn=$('#pShare'); if(shBtn) shBtn.onclick=shareProduct;
@@ -849,6 +857,16 @@
     }).filter(Boolean);
   }
   function cartTotal(){ var off=liveOffer(); return cartItems().reduce(function(s,i){ return s + (effPrice(i.p,off).now||0)*i.q; },0); }
+  /* ---------- مقاسات الخواتم ---------- */
+  var RING_SIZES=[5,6,7,8,9,10,11,12,13];
+  function isRing(p){ return !!(p && String(p.c||'').indexOf('خواتم')>-1); }
+  function szOf(id){ return state.sizes[id]||''; }
+  function szChips(id){
+    return RING_SIZES.map(function(n){
+      return '<button type="button" class="szc'+(String(szOf(id))===String(n)?' on':'')+'" data-sz="'+esc(id)+'" data-v="'+n+'">'+n+'</button>';
+    }).join('');
+  }
+
   /* ---------- حساب العميل والكوبون داخل السلة ---------- */
   function custOf(){ try{ var v=JSON.parse(localStorage.getItem('wk_cust_v1')||'null'); return v&&v.token? v : null; }catch(e){ return null; } }
   function couponVal(){ return state.coupon ? Number(state.coupon.val||0) : 0; }
@@ -934,7 +952,12 @@
       var e=effPrice(i.p, liveOffer());
       var phtml = !state.pricesReady ? '<span class="psk"></span>' : ((e.now==null) ? 'اسأل عن السعر' : (e.was!=null ? '<s class="was">'+money(e.was)+'</s> '+money(e.now) : money(e.now)));
       return '<div class="citem">'+th
-        + '<div><div class="n">'+esc(i.p.n)+'</div><div class="p">'+phtml+'</div></div>'
+        + '<div><div class="n">'+esc(i.p.n)+'</div><div class="p">'+phtml+'</div>'
+        + (isRing(i.p) ? '<div class="csz"><span>المقاس</span><select data-szfor="'+esc(i.p.id)+'">'
+            + '<option value=""'+(szOf(i.p.id)?'':' selected')+'>اختاري</option>'
+            + RING_SIZES.map(function(n){ return '<option value="'+n+'"'+(String(szOf(i.p.id))===String(n)?' selected':'')+'>'+n+'</option>'; }).join('')
+            + '</select></div>' : '')
+        + '</div>'
         + '<div class="sp"></div>'
         + '<div class="qmini"><button data-m="'+esc(i.p.id)+'" aria-label="نقص">−</button><b>'+i.q+'</b><button data-p="'+esc(i.p.id)+'" aria-label="زود">+</button></div>'
         + '<button class="cdel" data-del="'+esc(i.p.id)+'" aria-label="حذف من السلة" title="حذف">🗑</button></div>';
@@ -967,6 +990,8 @@
     if(!/^01[0125]\d{8}$/.test(ph)){ toast('اكتبي رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 01'); var pe=$('#cPhone'); pe.setAttribute('aria-invalid','true'); pe.focus(); return; }
     phone=ph;
     if(state.mode==='delivery' && addr.trim().length<6){ toast('اكتبي العنوان بالتفصيل للتوصيل'); $('#cAddr').focus(); return; }
+    var miss = items.filter(function(i){ return isRing(i.p) && !szOf(i.p.id); });
+    if(miss.length){ toast('اختاري مقاس الخاتم: '+miss[0].p.n); var sel=document.querySelector('[data-szfor="'+miss[0].p.id+'"]'); if(sel){ sel.focus(); } return; }
     submitOrder(items,name,phone,addr,note);
   }
   function sendOrderWhatsApp(items,name,phone,addr,note,go){
@@ -996,7 +1021,11 @@
   function orderPayload(items,name,phone,addr,note){
     return { cid:'c'+Date.now()+Math.random().toString(36).slice(2,7),
       name:name.trim(), phone:phone, mode:state.mode, addr:addr.trim(), note:note.trim(),
-      items: items.map(function(i){ var e=effPrice(i.p,liveOffer()); return {n:i.p.n,q:i.q,pr:(e.now==null?null:e.now)}; }) };
+      items: items.map(function(i){
+        var e=effPrice(i.p,liveOffer());
+        var nm=i.p.n + (isRing(i.p) && szOf(i.p.id) ? ' — مقاس '+szOf(i.p.id) : '');
+        return {n:nm,q:i.q,pr:(e.now==null?null:e.now)};
+      }) };
   }
   function orderDone(j){
     state.cart = {}; save('wk_cart_v1', state.cart);
@@ -1050,6 +1079,27 @@
   }
 
   /* ---------- events ---------- */
+  document.addEventListener('click', function(e){
+    var szb = e.target && e.target.closest ? e.target.closest('[data-sz]') : null;
+    if(szb){
+      e.stopPropagation();
+      state.sizes[szb.dataset.sz] = szb.dataset.v;
+      save('wk_sizes_v1', state.sizes);
+      document.querySelectorAll('[data-sz]').forEach(function(b){
+        b.classList.toggle('on', b.dataset.sz===szb.dataset.sz && b.dataset.v===szb.dataset.v);
+      });
+      var hh=document.getElementById('szHint');
+      if(hh){ hh.classList.remove('warn'); hh.textContent='المقاس المختار: '+szb.dataset.v; }
+      return;
+    }
+  }, true);
+  document.addEventListener('change', function(e){
+    var sel = e.target && e.target.closest ? e.target.closest('[data-szfor]') : null;
+    if(sel){
+      state.sizes[sel.dataset.szfor] = sel.value;
+      save('wk_sizes_v1', state.sizes);
+    }
+  });
   document.addEventListener('click', function(e){
     var t = e.target;
     if(t.id==='vClose' || t.id==='viewer'){ closeViewer(); return; }
