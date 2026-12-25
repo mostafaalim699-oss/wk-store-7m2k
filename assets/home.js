@@ -12,9 +12,9 @@
     var card=document.getElementById('homeIntroCard'); if(!card || card.dataset.h) return;
     card.dataset.h='1';
     var h2=card.querySelector('h2');
-    if(h2) h2.innerHTML='ستانلس ودهب صيني';
+    if(h2) h2.innerHTML='كل اللي بتدوري عليه في مكان واحد';
     var cats=card.querySelector('.home-intro-cats');
-    if(cats) cats.textContent='حلق • سلاسل • انسيالات • كوليهات • خواتم • أساور • غوايش — بنختارها واحدة واحدة';
+    if(cats) cats.textContent='حلق • سلاسل • خواتم • أساور • غوايش • انسيالات • كوليهات • أطقم';
     var cta=el('<div class="hcta"><button class="hbtn gold" id="hGoCats" type="button">تصفّحي الأقسام</button>'
       +'<a class="hbtn ghost" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">اطلبي على واتساب</a></div>');
     var tr=el('<div class="htrust"><span>🚚 توصيل لكل مكان</span><span>🏬 استلام من المحل</span></div>');
