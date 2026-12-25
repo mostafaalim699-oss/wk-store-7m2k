@@ -12,7 +12,7 @@
     var card=document.getElementById('homeIntroCard'); if(!card || card.dataset.h) return;
     card.dataset.h='1';
     var h2=card.querySelector('h2');
-    if(h2) h2.innerHTML='ستانلس ودهب صيني<em>بأسعار المحل</em>';
+    if(h2) h2.innerHTML='ستانلس ودهب صيني';
     var cats=card.querySelector('.home-intro-cats');
     if(cats) cats.textContent='حلق • سلاسل • انسيالات • كوليهات • خواتم • أساور • غوايش — بنختارها واحدة واحدة';
     var cta=el('<div class="hcta"><button class="hbtn gold" id="hGoCats" type="button">تصفّحي الأقسام</button>'
