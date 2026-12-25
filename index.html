@@ -54,7 +54,7 @@ window.__wkHideSplash=hide;setTimeout(hide,3500);})();
 
 <header>
   <div class="wrap hbar">
-    <div class="brandrow"><img class="logo" src="logo.png?v=2" alt=""><div class="brand"><b>محلات وليد وكريم</b><span>ستانلس ستيل ودهب صيني</span></div></div>
+    <button class="brandrow brandbtn" id="btnAbout" type="button" aria-label="عن المتجر ومعلومات التواصل"><img class="logo" src="logo.png?v=2" alt=""><span class="brand"><b>محلات وليد وكريم</b><span>ستانلس ستيل ودهب صيني</span></span></button>
     <button class="iconbtn" id="btnSearch" aria-label="بحث">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
     </button>
@@ -220,6 +220,25 @@ window.__wkHideSplash=hide;setTimeout(hide,3500);})();
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="sheet" id="aboutSheet" aria-label="عن المتجر ومعلومات التواصل">
+  <div class="bd" data-close></div>
+  <div class="pn">
+    <div class="hd"><b>عن المتجر والتواصل</b><button class="close" data-close aria-label="إغلاق">✕</button></div>
+    <div class="sc aboutbox">
+      <img class="about-logo" src="logo.png?v=2" alt="شعار محلات وليد وكريم">
+      <h3>محلات وليد وكريم</h3>
+      <p>استانلس ودهب صيني: حلق، سلاسل، انسيالات، كوليهات، خواتم، أساور وغوايش. تشكيلات شيك تكمّل إطلالتك، وتقدري تطلبي على واتساب أو تستلمي من المحل.</p>
+      <div class="about-rows">
+        <div><span>📍 العنوان</span><b>زنقة الستات، المنشية، الإسكندرية</b></div>
+        <div><span>💬 واتساب</span><b dir="ltr">01224075198</b></div>
+        <div><span>🚚 التوصيل</span><b>الرسوم حسب المكان وبالاتفاق، ومجانًا للأوردر فوق 1000 جنيه. والاستلام من المحل متاح.</b></div>
+      </div>
+      <a class="btn gold about-wa" href="https://wa.me/201224075198" target="_blank" rel="noopener">كلمينا على واتساب</a>
+      <div class="social about-social" id="aboutSocial" aria-label="تابعينا على السوشيال ميديا"></div>
+      <button class="btn about-close" type="button" data-close>إغلاق</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="installSheet" aria-label="طريقة تثبيت التطبيق">
   <div class="bd" data-close-install></div>
   <div class="pn">
