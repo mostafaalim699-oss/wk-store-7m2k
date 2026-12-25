@@ -549,14 +549,8 @@
   }
 
 
-  function renderHeroPhoto(){
-    var el=$('#heroPhoto'); if(!el||!state.data) return;
-    var shop=state.data.shop||{};
-    var src=String(shop.heroImg||'').trim()||'img/hero-home.svg';
-    if(el.getAttribute('src')!==src) el.src=src;
-  }
 
-  function render(){ renderBanner(); renderHeroPhoto(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); renderCats(); paintNav(); }
+  function render(){ renderBanner(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); renderCats(); paintNav(); }
 
   /* ---------- product ---------- */
   function openProduct(id, direct){
