@@ -300,3 +300,10 @@ body.store #catsHost .hcats:first-child .hhead{margin-top:2px}
 /* ===== عنوان الهيرو: خط عريض sans (Tajawal ExtraBold) زي النسخة القديمة ===== */
 body.store .home-intro-card h2{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;font-weight:800;letter-spacing:0;line-height:1.38;font-size:clamp(21px,5.6vw,26px)}
 body.store .home-intro-card h2{text-wrap:balance}
+
+/* ===== مسافات رأسية موحّدة في الرئيسية: 10px بين كل العناصر ===== */
+body.store #homeIntroCard{margin-top:10px;margin-bottom:0}
+body.store #offerBanner{margin-top:10px;margin-bottom:10px}
+body.store #homeAdsTop{margin-top:10px;margin-bottom:0}
+body.store #installCard{margin-top:10px;margin-bottom:0}
+body.store main.wrap{padding-bottom:10px}
