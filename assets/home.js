@@ -1,6 +1,6 @@
 /* الواجهة الرئيسية: بنر بتدرّج + أقسام بالصور + مختارة من المحل + شريط ثقة */
 (function(){
-  var WA='201224075198';
+  var WA='201099538458';
   try{ if(window.SHOP && window.SHOP.wa) WA=String(window.SHOP.wa); }catch(e){}
 
   function el(html){ var d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
