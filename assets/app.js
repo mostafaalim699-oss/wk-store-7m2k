@@ -751,7 +751,7 @@
       if(p && out.indexOf(p)<0) out.push(p);
     });
     if(!out.length){ wrap.hidden=true; return; }
-    if(head) head.textContent = (n!=null && n>0) ? ('من '+n+(n===1?' أوردر':' أوردر')) : '';
+    if(head) head.textContent = (n!=null && n>0) ? (n===1 ? 'من أوردر واحد' : ('من '+n+' أوردر')) : '';
     row.innerHTML = out.slice(0,10).map(function(p){
       var img=(p.ph&&p.ph[0])?'<img loading="lazy" decoding="async" src="'+esc(p.ph[0])+'" alt="'+esc(p.n)+'">':'<img class="mk" src="logo.png" alt="">';
       var pr = (p.p!=null) ? money(effPrice(p,liveOffer()).now) : 'اسأل عن السعر';
