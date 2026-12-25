@@ -85,6 +85,8 @@
       +'<a class="wa2" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">💬 اطلبي على واتساب</a>'
       +'<a class="hpol" href="trust.html">كل التفاصيل والسياسات ←</a></section>');
     main.appendChild(b);
+    var ic=document.getElementById('installCard');
+    if(ic && ic.previousElementSibling!==b){ try{ b.after(ic); }catch(e){} }
   }
 
   function allHead(){
