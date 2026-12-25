@@ -67,14 +67,30 @@
   function openSheet(sel, kind, skipPush){ closeAll(); $(sel).classList.add('on'); document.body.style.overflow='hidden'; if(!skipPush) pushStep(kind); }
 
   /* ---------- data ---------- */
+  function validData(d){ return !!(d && d.products && d.products.length); }
+  function fetchJson(url, ms){
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var t = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, ms) : null;
+    var opt = {cache:'no-store'}; if(ctl) opt.signal = ctl.signal;
+    return fetch(url, opt).then(function(r){
+      if(t) clearTimeout(t);
+      if(!r.ok) throw 0;
+      return r.json();
+    }).catch(function(e){ if(t) clearTimeout(t); throw e; });
+  }
   function loadData(){
-    var base = fetch('data.json',{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){ return load('wk_data_v1',null); });
-    base.then(function(d){ if(d&&d.products&&d.products.length){ state.data=d; render(); paintCart(); renderSocial(d.shop); } }).catch(function(){});
+    /* الأساس data.json (بييجي عبر rewrite من GitHub Pages) ويترسم فورًا،
+       والسحابة تحديث اختياري بمهلة قصيرة وفشل صامت — مفيش تعليق للأبد. */
+    var base = fetchJson('data.json', 8000)
+      .then(function(d){ if(!validData(d)) throw 0; return d; })
+      .catch(function(){ return load('wk_data_v1',null); });
+    base.then(function(d){ if(validData(d)){ state.data=d; render(); paintCart(); renderSocial(d.shop); } }).catch(function(){});
     var url = (S.cloud ? S.cloud + (S.cloud.indexOf('?')>-1?'&':'?') + 'action=data' : '');
-    if(!url) return base;
-    return fetch(url,{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(d){ if(!d||!d.products||!d.products.length) throw 0; save('wk_data_v1',d); return d; })
-      .catch(function(){ return base; });
+    if(!url) return base.then(function(d){ if(!validData(d)) throw 0; return d; });
+    return fetchJson(url, 6000)
+      .then(function(d){ if(!validData(d)) throw 0; save('wk_data_v1',d); return d; })
+      .catch(function(){ return base; })
+      .then(function(d){ if(!validData(d)) throw 0; return d; });
   }
 
 
@@ -528,25 +544,14 @@
       var btn=a.btn?esc(a.btn):(link?'شوفي التفاصيل':'');
       return '<article class="adbanner">'
         +(imgOk?'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="'+esc(a.title||'إعلان محلات وليد وكريم')+'">':'')
-        +'<div class="adbanner-body">'
+        +((a.title||a.text||(link&&btn))?'<div class="adbanner-body">':'')
         +(a.title?'<h3>'+esc(a.title)+'</h3>':'')
         +(a.text?'<p>'+esc(a.text)+'</p>':'')
         +(link&&btn?'<button type="button" class="btn gold adbanner-btn" data-ad-link="'+esc(link)+'">'+btn+'</button>':'')
-        +'</div></article>';
+        +((a.title||a.text||(link&&btn))?'</div>':'')+'</article>';
     }).join('');
   }
-  function renderHomeExtras(){
-    var hc=$('#homeCats'); if(!hc||!state.data) return;
-    renderAds();
-    var off=liveOffer();
-    var list=(off?['__offer__']:[]).concat(visibleCats());
-    hc.innerHTML=list.map(function(c){
-      var items=catProducts(c), ready=items.filter(hasPhoto);
-      var img=ready.length?ready[0].ph[0]:'logo.png';
-      var label=c==='__offer__'?'العروض':c;
-      return '<button class="home-cat" type="button" data-open-cat="'+esc(c)+'" aria-label="افتحي قسم '+esc(label)+'"><img loading="lazy" decoding="async" src="'+esc(img)+'" alt=""><b>'+esc(label)+'</b><small>'+items.length+' منتج</small></button>';
-    }).join('');
-  }
+  function renderHomeExtras(){ renderAds(); }
 
 
 
@@ -829,7 +834,7 @@
   if(shareBtn) shareBtn.onclick=shareProduct;
   $('#pAdd').onclick = function(){ if(state.cur){ addToCart(state.cur.id, state.qty); backOrClose(); } };
   $('#pWa').onclick = orderOne;
-  $('#footWa').href = 'https://wa.me/'+(S.wa||'');
+  var footWa=$('#footWa'); if(footWa) footWa.href = 'https://wa.me/'+(S.wa||'');
   var heroWa=$('#heroWa'); if(heroWa) heroWa.href='https://wa.me/'+(S.wa||'');
   document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if($('#viewer').classList.contains('on')) closeViewer(); else backOrClose(); } else if($('#viewer').classList.contains('on') && e.key==='ArrowLeft'){ viewerGo(1); } else if($('#viewer').classList.contains('on') && e.key==='ArrowRight'){ viewerGo(-1); } });
 
@@ -958,10 +963,19 @@
   paintOnline();
 
   renderSocial((window.SHOP||{}));
-  loadData().then(function(d){ state.data = d; render(); paintCart(); renderSocial(d.shop); if(window.__wkHideSplash) window.__wkHideSplash();
-      if(!new URLSearchParams(location.search).get('p')) applyHash(true);
-      var pid=new URLSearchParams(location.search).get('p') || ((location.hash.match(/^#p=(.+)$/)||[])[1]||'');
-      if(pid) openProduct(decodeURIComponent(pid), true);
-    })
-    .catch(function(){ if(window.__wkHideSplash) window.__wkHideSplash(); $('#grid').innerHTML='<div class="empty" style="grid-column:1/-1">مش قادر أحمّل المنتجات، جرّبي تحديث الصفحة</div>'; });
+  function startStore(){
+    loadData().then(function(d){ state.data = d; render(); paintCart(); renderSocial(d.shop); if(window.__wkHideSplash) window.__wkHideSplash();
+        if(!new URLSearchParams(location.search).get('p')) applyHash(true);
+        var pid=new URLSearchParams(location.search).get('p') || ((location.hash.match(/^#p=(.+)$/)||[])[1]||'');
+        if(pid) openProduct(decodeURIComponent(pid), true);
+      })
+      .catch(function(){
+        if(window.__wkHideSplash) window.__wkHideSplash();
+        var err='<div class="empty" style="grid-column:1/-1">مش قادر أحمّل المنتجات دلوقتي، اتأكدي من النت وجرّبي تاني<br><button type="button" class="btn gold" id="dataRetry" style="margin-top:12px">إعادة المحاولة</button></div>';
+        $('#grid').innerHTML=err;
+        var ads=$('#homeAds'); if(ads) ads.innerHTML=err.replace('id="dataRetry"','id="dataRetry2"');
+        ['dataRetry','dataRetry2'].forEach(function(id){ var b=document.getElementById(id); if(b) b.onclick=startStore; });
+      });
+  }
+  startStore();
 })();

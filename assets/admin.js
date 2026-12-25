@@ -274,9 +274,9 @@
     var a=st.editingAd, el=$('#adlist'); if(!a||!el) return;
     el.innerHTML=
       '<div class="form"><h3>'+(a.title?'تعديل إعلان':'إعلان جديد للرئيسية')+'</h3>'
-      +'<div class="f"><label>معاينة البنر</label><div id="adPreview" style="border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0B1119;color:#F5EFE0"></div></div>'
+      +'<div class="f"><label>معاينة البنر (بالعرض الكامل زي ما هيظهر في الرئيسية)</label><div id="adPreview" style="border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0B1119;color:#F5EFE0"></div></div>'
       +'<div class="f"><label>صورة البنر</label><label class="btn ghost" style="display:flex;padding:11px">📷 اختار صورة من موبايلك<input type="file" id="adFile" accept="image/*" hidden></label>'
-      +'<input id="adImgUrl" placeholder="أو حط رابط صورة https://…" dir="ltr" style="margin-top:8px" value="'+esc(/^https?:/.test(a.img||'')?a.img:'')+'"></div>'
+      +'<p class="hint">البنر بيظهر بالعرض الكامل، فاختار صورة عريضة (أفقية) عشان تبان بأحلى شكل من غير قص.</p><input id="adImgUrl" placeholder="أو حط رابط صورة https://…" dir="ltr" style="margin-top:8px" value="'+esc(/^https?:/.test(a.img||'')?a.img:'')+'"></div>'
       +'<div class="f"><label>العنوان</label><input id="adTitle" value="'+esc(a.title||'')+'" placeholder="مثال: تشكيلة جديدة وصلت"></div>'
       +'<div class="f"><label>النص (اختياري)</label><textarea id="adText" rows="2" placeholder="جملة قصيرة تحت العنوان">'+esc(a.text||'')+'</textarea></div>'
       +'<div class="f"><label>نص الزر (اختياري)</label><input id="adBtn" value="'+esc(a.btn||'')+'" placeholder="مثال: شوفي التشكيلة"></div>'
@@ -288,7 +288,7 @@
     function preview(){
       var img=($('#adImgUrl').value.trim()||a.img||'');
       var t=$('#adTitle').value.trim(), x=$('#adText').value.trim(), b=$('#adBtn').value.trim();
-      $('#adPreview').innerHTML=(img?'<img src="'+esc(img)+'" alt="" style="width:100%;aspect-ratio:16/8;object-fit:cover;display:block">':'')
+      $('#adPreview').innerHTML=(img?'<img src="'+esc(img)+'" alt="" style="width:100%;aspect-ratio:21/9;object-fit:cover;object-position:center;display:block">':'')
         +'<div style="padding:14px 16px">'+(t?'<b style="font-size:19px;color:#F3D98B">'+esc(t)+'</b>':'<b style="color:#F3D98B">عنوان الإعلان</b>')
         +(x?'<div style="margin-top:5px;color:#E8E0CD">'+esc(x)+'</div>':'')
         +(b?'<div style="margin-top:10px"><span style="background:linear-gradient(135deg,#F3D98B,#D4AF37);color:#0B1119;font-weight:900;border-radius:999px;padding:8px 16px;display:inline-block">'+esc(b)+'</span></div>':'')
