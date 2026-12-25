@@ -196,3 +196,9 @@ body.store .offer{background:linear-gradient(150deg,#0B1119 0%,#14202E 55%,#1E2C
 body.store .offer .obcopy{color:#F3D98B;font-family:'Amiri',serif;font-size:clamp(18px,4.8vw,22px);font-weight:700;line-height:1.55;text-align:center;padding:20px 16px 14px}
 body.store .offer .obfoot{padding:0 12px 14px}
 body.store .offer .obbtn{background:linear-gradient(180deg,#F3D98B,#D4AF37 60%,#B8860B);color:#0B1119;border-radius:12px;font-weight:900;font-size:13.5px}
+
+/* شيل عدّادات عدد المنتجات من صفحات العرض */
+#resultMeta{display:none!important}
+#hAllCount{display:none!important}
+#hCats .hhead span{display:none!important}
+.ctile i{display:none!important}
