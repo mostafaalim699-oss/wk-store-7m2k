@@ -21,6 +21,13 @@
     if(off.cats && off.cats.length && off.cats.indexOf(p.c)>-1) return true;
     return false;
   }
+  function freeOver(){ var v=state.data&&state.data.shop&&+state.data.shop.freeDeliveryOver; return v>0?v:1000; }
+  function freeShipBlock(total){
+    var th=freeOver();
+    if(total>=th) return '<div class="freeship ok"><b>توصيلك مجاني ✓</b><span>أوردرك وصل '+money(th)+'</span></div>';
+    var remain=th-total, pct=Math.max(4,Math.min(100,Math.round(total/th*100)));
+    return '<div class="freeship"><div class="fsl">فاضل <b>'+money(remain)+'</b> وتوصيلك يبقى مجاني</div><div class="shipbar"><i style="width:'+pct+'%"></i></div></div>';
+  }
   function deliveryNote(){ var t=state.data&&state.data.shop&&state.data.shop.deliveryNote; return t?String(t):'رسوم التوصيل على حسب المكان وبالاتفاق، وتُؤكد على واتساب قبل تأكيد الطلب'; }
   function effPrice(p, off){
     if(p.p!=null && p.was!=null && +p.was>p.p && (!off || !off.pct || !inOffer(p,off))) return {now:p.p, was:+p.was};
@@ -557,7 +564,7 @@
     var inCats=view==='cats';
     var inCat=view==='cat'||view==='fav'||view==='offers';
     var inHome=view==='home';
-    ['.hero','#offerBanner','#homeHeaderTop','#homeIntroCard','#homeAdsTop','#installCard','#socialRow','#homeExtras','.trust','.faq','footer'].forEach(function(sel){
+    ['.hero','#offerBanner','#freeShipCard','#homeHeaderTop','#homeIntroCard','#homeAdsTop','#installCard','#socialRow','#homeExtras','.trust','.faq','footer'].forEach(function(sel){
       document.querySelectorAll(sel).forEach(function(el){ el.classList.toggle('viewhide', !inHome); });
     });
     /* الرئيسية إعلانات بس: مفيش بحث منتجات ولا شبكة منتجات فيها.
@@ -865,7 +872,10 @@
       '<div class="sum"><div class="ln"><span>إجمالي المنتجات</span><span>'+money(total)+(hasAsk?' +':'')+'</span></div>'
       + (hasAsk?'<div class="ln" style="font-size:11.5px;color:#96733f">في قطع بسعرها بيتحدد على واتساب</div>':'')
       + (state.mode==='delivery'
-          ? ('<div class="ln ship"><span>رسوم التوصيل</span><span>'+esc(deliveryNote())+'</span></div>'
+          ? ((total>=freeOver()
+                ? ''
+                : '<div class="ln ship"><span>رسوم التوصيل</span><span>'+esc(deliveryNote())+'</span></div>')
+                + freeShipBlock(total)
                 + '<div class="ln tot"><span>المطلوب قبل التوصيل</span><span>'+money(total)+'</span></div>')
           : '<div class="ln tot"><span>المطلوب عند الاستلام من المحل</span><span>'+money(total)+'</span></div>')
       + '</div>'
@@ -912,7 +922,9 @@
     });
     L.push('----------------------');
     L.push('إجمالي المنتجات: '+money(cartTotal()));
-    if(state.mode==='delivery') L.push('التوصيل: بيتفق على واتساب حسب المكان، وتُؤكد هنا قبل تأكيد الطلب');
+    if(state.mode==='delivery') L.push(cartTotal()>=freeOver()
+      ? ('التوصيل: مجاني ✓ (الأوردر فوق '+money(freeOver())+')')
+      : 'التوصيل: بيتفق على واتساب حسب المكان، وتُؤكد هنا قبل تأكيد الطلب');
     L.push('الاستلام: '+(state.mode==='delivery'?'توصيل':'استلام من المحل'));
     L.push('الاسم: '+name.trim());
     L.push('الموبايل: '+phone.trim());
