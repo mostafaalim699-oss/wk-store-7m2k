@@ -667,7 +667,7 @@
           function row(title,list){
             if(!list.length) return '';
             return '<div class="similar"><h3>'+title+'</h3><div class="similar-row">'
-              + list.map(function(x){ var im=hasPhoto(x)?'<img loading="lazy" decoding="async" src="'+esc(x.ph[0])+'" alt="'+esc(x.n)+'">':'<img class="mk" src="logo.png" alt="">';
+              + list.map(function(x){ var im=hasPhoto(x)?'<img loading="eager" decoding="async" src="'+esc(x.ph[0])+'" alt="'+esc(x.n)+'">':'<img class="mk" src="logo.png" alt="">';
                 return '<button class="similar-card" type="button" data-similar="'+esc(x.id)+'">'+im+'<span>'+esc(x.n)+'</span><b>'+(x.p!=null?money(effPrice(x,liveOffer()).now):'اسأل عن السعر')+'</b></button>'; }).join('')
               + '</div></div>';
           }
