@@ -398,8 +398,11 @@ main.wrap{padding-bottom:8px}
 .ntfitem .t b{display:block;font-size:14px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ntfitem .t span{display:block;font-size:12px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ntfitem i{font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap;flex:none}
-.ntf-empty{text-align:center;padding:46px 22px;color:var(--muted)}
-.ntf-empty .ntf-emoji{font-size:34px;margin-bottom:8px}
+.ntf-empty{text-align:center;padding:44px 22px;color:var(--muted)}
+.ntf-empty .ntf-emoji{width:66px;height:66px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:#F7F1E6;border:1px solid #EADFC9;color:#8a6a33}
+.ntf-empty .ntf-emoji svg{width:32px;height:32px}
+.ntfitem .ico svg{width:26px;height:26px}
+.ntfitem .ico.off{background:#F3F0E4;color:#7E6A3A}
 .ntf-empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
 .ntf-empty span{font-size:12.5px}
 
