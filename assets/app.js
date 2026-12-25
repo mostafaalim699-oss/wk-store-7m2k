@@ -21,7 +21,6 @@
     if(off.cats && off.cats.length && off.cats.indexOf(p.c)>-1) return true;
     return false;
   }
-  function freeOver(){ var v=state.data&&state.data.shop&&+state.data.shop.freeDeliveryOver; return v>0?v:1000; }
   function deliveryNote(){ var t=state.data&&state.data.shop&&state.data.shop.deliveryNote; return t?String(t):'رسوم التوصيل على حسب المكان وبالاتفاق، وتُؤكد على واتساب قبل تأكيد الطلب'; }
   function effPrice(p, off){
     if(p.p!=null && p.was!=null && +p.was>p.p && (!off || !off.pct || !inOffer(p,off))) return {now:p.p, was:+p.was};
@@ -32,11 +31,17 @@
   }
   function hasDiscount(p){ var e=effPrice(p,liveOffer()); return !!(e.was && e.now!=null && e.was>e.now); }
   function discountedProducts(){ return (state.data?state.data.products:[]).filter(function(p){ return visibleCats().indexOf(p.c)>-1 && hasDiscount(p); }); }
+  function discPct(p, off){
+    var e=effPrice(p,off);
+    if(!(e.was && e.now!=null && e.was>e.now)) return 0;
+    if(off && off.pct && inOffer(p,off)) return Math.round(off.pct);
+    return Math.round((e.was-e.now)*100/e.was);
+  }
   function priceHtml(p, off){
     var e=effPrice(p,off);
     if(e.now==null) return '<span class="ask">اسأل عن السعر</span>';
     if(e.was==null) return money(e.now)+' <small>قطاعي</small>';
-    var pct=Math.round((e.was-e.now)*100/e.was);
+    var pct=discPct(p,off);
     return '<s class="was">'+money(e.was)+'</s> '+money(e.now)+' <small>عرض</small>'+(pct>0?' <span class="disc">خصم '+pct+'%</span>':'');
   }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
@@ -318,13 +323,12 @@
       var has = hasPhoto(p);
       var ph;
       if(has){
-        ph = '<img loading="lazy" decoding="async" src="'+esc(p.ph[0])+'" alt="'+esc(p.n)+'">';
+        ph = '<img loading="lazy" decoding="async" src="'+esc(p.ph[0])+'" alt="'+esc(p.n)+'" onerror="wkImgFail(this)">';
         if(p.ph.length>1) ph += '<span class="cnt">'+p.ph.length+' صور</span>';
       } else {
         ph = '<img class="mk" src="logo.png" alt="" loading="lazy"><span class="pxt">الصورة قريبًا</span>';
       }
-      var e=effPrice(p,liveOffer());
-      var pct=(e.was&&e.now)?Math.round((e.was-e.now)*100/e.was):0;
+      var pct=discPct(p,liveOffer());
       var out = p.s===0;
       var mat=materialOf(p);
       return '<article class="card" data-id="'+esc(p.id)+'">'
@@ -332,7 +336,7 @@
         + (pct>0?'<span class="disc-badge">خصم '+pct+'%</span>':'')
         + (out?'<span class="stockout">خلص حاليًا</span>':'<span class="avail">متوفر</span>')
         + '<button class="favbtn'+(isFav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" aria-label="'+(isFav(p.id)?'إزالة من المفضلة':'إضافة للمفضلة')+'" aria-pressed="'+isFav(p.id)+'">♥</button></div>'
-        + '<div class="body"><div class="nm">'+esc(p.n)+'</div>'+'<div class="cdesc">'+esc(cardDesc(p))+'</div>'+'<div class="ct">'+esc(p.c)+(mat?' • '+esc(mat):'')+'</div>'
+        + '<div class="body"><div class="nm">'+esc(p.n)+'</div>'
         + '<div class="row"><div class="pr">'+priceHtml(p, liveOffer())+'</div><button class="add" data-add="'+esc(p.id)+'" aria-label="أضيفي '+esc(p.n)+' للسلة"'+(out?' disabled title="خلص حاليًا"':'')+'>+</button></div>'
         + '</div></article>';
   }
@@ -494,8 +498,17 @@
       if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     });
   }
+  /* مكان السكرول لكل تاب/قسم عشان الرجوع ميرجّعش لفوق */
+  var scrollMem={};
+  function viewKeyOf(){
+    var k=state.view||'home';
+    if(k==='cat'&&state.cat) k+=':'+state.cat;
+    return k;
+  }
   function applyView(view, cat, fromHistory){
     if(!state.data && view!=='home'){ state.view=view; if(cat) state.cat=cat; paintNav(); return; }
+    var prevKey=viewKeyOf();
+    try{ if(state.data) scrollMem[prevKey]=window.scrollY||0; }catch(e){}
     state.view=view;
     if(view==='home'){ state.cat='الكل'; state.favOnly=false; }
     if(view==='cats'){ state.cat='الكل'; }
@@ -535,7 +548,12 @@
     if(state.data){ chips(); grid(); renderRecent(); }
     paintNav();
     document.documentElement.classList.remove('wk-boot','wk-offhome');
-    window.scrollTo({top:0,behavior:fromHistory?'auto':'smooth'});
+    var newKey=(view==='cat')?('cat:'+((cat||state.cat)||'')):view;
+    if(newKey!==prevKey){
+      var mem=scrollMem[newKey];
+      if(mem!=null) window.scrollTo({top:mem,behavior:'auto'});
+      else window.scrollTo({top:0,behavior:fromHistory?'auto':'smooth'});
+    }
   }
   function goView(view, cat){
     var hash=view==='cats'?'#cats':view==='fav'?'#fav':view==='offers'?'#offers':view==='cat'?'#cat='+encodeURIComponent(cat||state.cat):'';
@@ -640,11 +658,36 @@
   function render(){ renderBanner(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); paintNav(); }
 
   /* ---------- product ---------- */
+  window.wkImgFail=function(im){
+    try{
+      im.onerror=null; im.classList.add('mk'); im.src='logo.png';
+      var box=im.parentNode;
+      if(box && !box.querySelector('.pxt')){
+        box.classList.add('phx');
+        var sp=document.createElement('span'); sp.className='pxt'; sp.textContent='الصورة قريبًا'; box.appendChild(sp);
+      }
+    }catch(e){}
+  };
   function cardDesc(p){ var d=(p.d||'').trim(); if(d) return d; return 'قطعة من تشكيلة قسم '+p.c+'.'; }
+  /* وصف المنتج: جملة لكل قسم على حدة، وخامة بس لو صاحب المحل كاتبها في اسم المنتج */
+  var CAT_DESC={
+    'حلق':'حلق بتصميم لطيف يكمّل إطلالتك اليومية، خفيف على الودن وسهل يتلبس مع أي لوك.',
+    'سلاسل':'سلسلة بسيطة وشيك، تتحط لوحدها أو مع دلاية، ومناسبة للاستخدام اليومي.',
+    'خواتم':'خاتم بتفاصيل ناعمة يدّي إيدك لمسة مميزة، ومريح في اللبس طول اليوم.',
+    'أساور':'أسورة أنيقة تتلبس لوحدها أو مع غيرها، وتكمّل إطلالتك من غير ما تبقى تقيلة.',
+    'غوايش':'غويشة بلمسة كلاسيك بتكمّل الإطلالة في المناسبات والخروج اليومي.',
+    'انسيالات':'انسيال بتصميم ملفت يتحط لوحده أو مع سلسلة، ويدّي شكل مختلف.',
+    'كوليهات':'كوليه بتفاصيل مميزة يكمّل إطلالتك، مناسب للخروج والمناسبات.',
+    'أطقم':'طقم متكامل بنفس التصميم، تلبسيه كله مرة واحدة أو كل قطعة لوحدها.'
+  };
   function descOf(p){
     var d=String(p.d||'').trim();
     if(d) return d;
-    return 'قطعة من تشكيلة المحل في قسم '+p.c+'. المقاس والسعر النهائي بنأكدهم معاكي على واتساب قبل التنفيذ، والتوصيل لكل مكان أو استلام من المحل.';
+    var t=CAT_DESC[p.c]||('قطعة من قسم '+p.c+' بتشطيب ناعم وتفاصيل مميزة.');
+    t+=' خامة عالية الجودة، وثابتة اللون مع الاستخدام العادي.';
+    var nm=normAr(p.n);
+    if(nm.indexOf('ستانلس')>-1) t+=' ستانلس ستيل، مش بتغيّر لون ولا بتصدي.';
+    return t;
   }
   function openProduct(id, direct){
     var p = state.data.products.filter(function(x){return x.id===id})[0];
@@ -672,7 +715,6 @@
       + '<p class="pdesc">'+esc(descOf(p))+'</p>'
       + (p.d?'<div class="desc">'+esc(p.d)+'</div>':'')
       + specsHtml
-      + '<div class="pdelivery">🚚 التوصيل بيتفق على واتساب حسب المكان. أو استلمي من زنقة الستات، المنشية.</div>'
       + '<button class="favline'+(isFav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" aria-pressed="'+isFav(p.id)+'">'+(isFav(p.id)?'♥ في المفضلة':'♡ ضيفي للمفضلة')+'</button>'
       + '<div class="qty"><button id="qMinus" aria-label="نقص الكمية">−</button><span id="qNum">1</span><button id="qPlus" aria-label="زود الكمية">+</button></div>'
       + (function(){
@@ -945,11 +987,8 @@
     if(!v) return;
     if(wkSeen()===v) return;
     if(wkSeen()===''){ wkMark(v); return; }   /* أول فتحة: مفيش تحديث مطلوب */
-    var sheet=document.querySelector('.sheet.on');
-    var ae=document.activeElement;
-    var typing=ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName);
-    if(sheet || typing){ wkBanner(v); }        /* في نص الطلب: بانر بدل ريلود */
-    else { wkMark(v); location.reload(); }      /* ريلود هادي مرة واحدة */
+    /* مفيش ريلود لوحدنا أبدًا: شريط صغير والمستخدمة هي اللي تحدّث وقت ما تحب */
+    wkBanner(v);
   }
   window.__wkApplyUpdate = wkApplyUpdate;
   if(WK_BUILD && !wkSeen()) wkMark(WK_BUILD);
