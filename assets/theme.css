@@ -228,3 +228,21 @@ body.store .hero-points span{background:rgba(255,255,255,.10);color:#F5EFE0;bord
 .suggest-chip small{color:#8A5F08;font-weight:900}
 .suggest-chip.main{background:linear-gradient(135deg,#F3D98B,#D4AF37);border-color:transparent;color:#0B1119}
 .suggest-chip:active{transform:scale(.97)}
+
+/* بداية الصفحة: الهيدر فوق وبنرات العروض/الإعلانات تحته مباشرة */
+.home-ads-top{margin:6px 0 2px}
+.home-ads-top .home-sec-head{margin-top:14px}
+
+/* نافذة عن المتجر والتواصل من لوجو الهيدر */
+.brandbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:right;cursor:pointer}
+.aboutbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:20px 18px 26px;overflow-y:auto}
+.about-logo{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,55,.65);box-shadow:var(--shadow)}
+.aboutbox h3{margin:2px 0 0;font-size:22px;color:#16202B}
+.aboutbox p{margin:0;color:#5B4A2E;line-height:1.8}
+.about-rows{width:100%;display:grid;gap:10px;margin-top:6px}
+.about-rows div{background:#FFF8E8;border:1px solid #E9E0CB;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.about-rows span{color:#8A6D1F;font-weight:700;font-size:13px}
+.about-rows b{color:#16202B;line-height:1.7}
+.about-wa{width:100%;text-align:center;text-decoration:none}
+.about-social{margin:2px 0}
+.about-close{width:100%}

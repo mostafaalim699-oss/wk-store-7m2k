@@ -94,7 +94,7 @@
     };
     /* الأيقونات ظاهرة دايمًا بطلب صاحب المحل: اللي رابطه لسه فاضي يقول «قريبًا» */
     var names = { facebook:'الفيسبوك', tiktok:'التيك توك', instagram:'الإنستجرام', telegram:'التيليجرام', whatsapp:'الواتساب' };
-    document.querySelectorAll('#socialRow [data-soc]').forEach(function(el){
+    document.querySelectorAll('[data-soc]').forEach(function(el){
       var key = el.getAttribute('data-soc');
       var u = String(map[key] || '').trim();
       el.hidden = false;
@@ -110,17 +110,15 @@
       }
     });
     var row = document.getElementById('socialRow');
-    if(row){
-      row.hidden = false;
-      if(!row.dataset.soonBound){
-        row.dataset.soonBound = '1';
-        row.addEventListener('click', function(ev){
+    if(row) row.hidden = false;
+    if(!document.body.dataset.soonBound){
+      document.body.dataset.soonBound = '1';
+      document.addEventListener('click', function(ev){
           var a = ev.target.closest ? ev.target.closest('[data-soon]') : null;
           if(!a) return;
           ev.preventDefault();
           toast('صفحة ' + a.getAttribute('data-soon') + ' قريبًا — تابعينا على واتساب');
-        });
-      }
+      });
     }
   }
 
@@ -466,7 +464,7 @@
     var inCats=view==='cats';
     var inCat=view==='cat'||view==='fav';
     var inHome=view==='home';
-    ['.hero','#offerBanner','#installCard','#socialRow','#homeExtras','.trust','.faq','footer'].forEach(function(sel){
+    ['.hero','#offerBanner','#homeAdsTop','#installCard','#socialRow','#homeExtras','.trust','.faq','footer'].forEach(function(sel){
       document.querySelectorAll(sel).forEach(function(el){ el.classList.toggle('viewhide', !inHome); });
     });
     /* الرئيسية إعلانات بس: مفيش بحث منتجات ولا شبكة منتجات فيها.
@@ -794,6 +792,13 @@
     var md = t.closest('[data-mode]');
     if(md){ state.mode = md.dataset.mode; paintCart(); return; }
   });
+  var btnAbout=$('#btnAbout');
+  if(btnAbout) btnAbout.onclick=function(){
+    var src=$('#socialRow'), dst=$('#aboutSocial');
+    if(src && dst && !dst.children.length) dst.innerHTML=src.innerHTML;
+    renderSocial(state.data && state.data.shop);
+    openSheet('#aboutSheet','about');
+  };
   $('#btnCart').onclick = function(){ paintCart(); openSheet('#cartSheet','cart'); paintNav(); };
   var btnFav=$('#btnFav');
   if(btnFav) btnFav.onclick=function(){ goView('fav'); };
