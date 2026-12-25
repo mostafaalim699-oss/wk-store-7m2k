@@ -228,3 +228,7 @@ body.store .hero-points span{background:rgba(255,255,255,.10);color:#F5EFE0;bord
 .suggest-chip small{color:#8A5F08;font-weight:900}
 .suggest-chip.main{background:linear-gradient(135deg,#F3D98B,#D4AF37);border-color:transparent;color:#0B1119}
 .suggest-chip:active{transform:scale(.97)}
+
+/* بداية الصفحة: الهيدر فوق وبنرات العروض/الإعلانات تحته مباشرة */
+.home-ads-top{margin:6px 0 2px}
+.home-ads-top .home-sec-head{margin-top:14px}
