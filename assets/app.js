@@ -142,13 +142,22 @@
 
   /* ---------- render ---------- */
   function chips(){
-    var off=liveOffer();
+    /* شريط الأقسام: تقسيمة سحب بالعرض، كل قسم بطاقة بصورة من منتجاته */
     var hiddenCats=(state.data.shop&&state.data.shop.hiddenCats)||[]; var c = ['الكل'].concat(discountedProducts().length?['__offer__']:[]).concat((state.data.cats||[]).filter(function(x){return hiddenCats.indexOf(x)<0}));
-    $('#chips').innerHTML = c.map(function(x){
+    var box=$('#chips');
+    box.innerHTML = c.map(function(x){
       var label = x==='__offer__' ? 'العروض' : x;
-      var n = x==='الكل' ? state.data.products.length : x==='__offer__' ? discountedProducts().length : state.data.products.filter(function(p){return p.c===x}).length;
-      return '<button class="chip'+(x===state.cat?' on':'')+(x==='__offer__'?' off':'')+'" data-cat="'+esc(x)+'" aria-pressed="'+(x===state.cat)+'">'+esc(label)+' <small>'+n+'</small></button>';
+      var items = catProducts(x);
+      var ready = items.filter(hasPhoto);
+      var img = ready.length ? ready[0].ph[0] : 'logo.png';
+      var on = x===state.cat;
+      return '<button type="button" class="chip catchip'+(on?' on':'')+(x==='__offer__'?' off':'')+'" data-cat="'+esc(x)+'" aria-pressed="'+on+'" aria-label="قسم '+esc(label)+'، '+items.length+' منتج">'
+        +'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="">'
+        +'<b>'+esc(label)+'</b><small>'+items.length+' منتج</small></button>';
     }).join('');
+    /* خلي البطاقة المختارة باينة في الشريط من غير ما الصفحة تنط */
+    var act=box.querySelector('.chip.on');
+    if(act){ box.scrollLeft = act.offsetLeft - (box.clientWidth - act.offsetWidth)/2; }
   }
   var SYN={'زركون':'زركون','زيركون':'زركون','ذركون':'زركون','زيركن':'زركون','استانلس':'استانلس','ستانلس':'استانلس','ستنلس':'استانلس','بليتد':'بليتد','بليتيد':'بليتد','بلايتيد':'بليتد','بليت':'بليتد','دهب':'دهب','ذهب':'دهب','فضي':'فضي','فضه':'فضي','جولد':'جولد','قولد':'جولد','فرزاتشي':'فيرزتشي','فرزاتشى':'فيرزتشي','فيرزاتشي':'فيرزتشي','فيرزاتشى':'فيرزتشي','فرساتشي':'فيرزتشي','فيرزتشى':'فيرزتشي','versace':'فيرزتشي','لازوردى':'لازوردي','كاميه':'كاميه','كامية':'كاميه'};
   function normAr(v){
