@@ -155,7 +155,7 @@
     $('#setName').value = st.data.shop.name || S.name || '';
     $('#setAddr').value = st.data.shop.addr || S.addr || '';
     var hi=st.data.shop.heroImg||'';
-    var hp=$('#heroPreview'); if(hp) hp.src=hi||'logo.png';
+    var hp=$('#heroPreview'); if(hp) hp.src=hi||'img/hero-home.svg';
     var hs=$('#setHeroImg'); if(hs) hs.value=/^https?:/.test(hi)?hi:'';
   }
 
@@ -513,7 +513,7 @@
     });
   };
   var heroRemove=document.getElementById('heroRemove');
-  if(heroRemove) heroRemove.onclick=function(){ st.data.shop=st.data.shop||{}; st.data.shop.heroImg=''; persist(); renderSettings(); toast('رجعت للصورة التلقائية — احفظ وانشر'); };
+  if(heroRemove) heroRemove.onclick=function(){ st.data.shop=st.data.shop||{}; st.data.shop.heroImg=''; persist(); renderSettings(); toast('رجعت للصورة الشيك الافتراضية — احفظ وانشر'); };
   $('#publish').onclick=publish; $('#publish2').onclick=publish;
   $('#exportBtn').onclick=exportData;
   $('#importFile').onchange=function(e){
