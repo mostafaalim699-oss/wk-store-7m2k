@@ -83,3 +83,29 @@ body.store .offer{background:linear-gradient(180deg,#FFFDF8,#FBF4E4)}
 
 
 body.store #offerBanner{margin-top:0}
+
+/* ===== لمسات فخمة: خط عربي أنيق، كروت أوسع، صورة أكبر ===== */
+body.store{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
+body.store .home-intro-card h2,body.store .hhead h2,body.store .hero h2{font-family:'Amiri',serif}
+body.store .home-intro-card h2{letter-spacing:.2px}
+body.store .grid{gap:12px}
+body.store .card{border-radius:18px;border:1px solid #EADFC8;background:linear-gradient(180deg,#FFFFFF 0%,#FDF8EE 100%);box-shadow:0 10px 24px rgba(90,66,32,.10)}
+body.store .card .ph{aspect-ratio:1/1.14;background:linear-gradient(180deg,#FBF7EF,#F3ECDD)}
+body.store .card .body{padding:11px 12px 12px;gap:3px}
+body.store .card .nm{font-size:14.5px;font-weight:800;color:#2A1D12;min-height:0}
+body.store .card .cdesc{font-size:11px;color:#9A8F7B}
+body.store .card .ct{font-size:10.5px;color:#A2967F}
+body.store .card .pr{font-size:15px;font-weight:800;color:#6B4A1E}
+body.store .card .pr .was{color:#A99C86;font-weight:600}
+body.store .card .add{background:linear-gradient(135deg,#F3D98B,#D4AF37 55%,#B8860B);color:#2A1D12;border:0;box-shadow:0 6px 14px rgba(184,134,11,.28)}
+body.store main{padding-left:12px;padding-right:12px}
+body.store .searchbox{border-radius:16px;border:1px solid #EADFC8;background:linear-gradient(180deg,#FFFFFF,#FDF8EE)}
+body.store .loadmore{border-radius:14px}
+body.store .installcard{border-radius:18px;border:1px solid #EADFC8;background:linear-gradient(135deg,#FFFDF8,#FBF3E2 60%,#F6EAD3)}
+
+/* مواصفات المنتج: صفوف مرتبة بدل مربعات فاضية */
+body.store #prodSheet .specs{display:flex;flex-direction:column;gap:0;margin-top:12px;padding:4px 14px;border-radius:14px;border:1px solid #EADFC8;background:linear-gradient(180deg,#FFFDF8,#FBF3E2)}
+body.store #prodSheet .spec{flex-direction:row;align-items:center;justify-content:space-between;background:transparent;border:0;border-bottom:1px solid #F1E7D3;border-radius:0;padding:10px 0}
+body.store #prodSheet .spec:last-child{border-bottom:0}
+body.store #prodSheet .spec span{font-size:12px;color:#8A7C63;font-weight:700}
+body.store #prodSheet .spec b{font-size:13.5px;color:#2A1D12;font-weight:800}
