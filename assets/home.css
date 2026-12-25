@@ -38,6 +38,12 @@ body.store .home-intro-delivery{display:none}
 .ctile b{font-size:11.5px;font-weight:800;color:#16202B;line-height:1.2}
 .ctile i{font-style:normal;font-size:10px;color:#8B8272;font-weight:700}
 .ctile.on{border-color:#B8860B;box-shadow:0 6px 18px rgba(184,134,11,.22)}
+/* كارتين مميزين في أول شبكة الأقسام: «كل المنتجات» و«العروض» */
+.ctile.csp{border:1.5px solid #D9B44A;background:linear-gradient(180deg,#FFFDF7,#FFF6E2);box-shadow:0 6px 16px rgba(184,134,11,.18)}
+.ctile.csp .cth{background:linear-gradient(150deg,#0B1119 0%,#1B2A3B 100%);border-color:rgba(212,175,55,.75);box-shadow:inset 0 0 0 1px rgba(243,217,139,.18)}
+.ctile.csp svg{width:26px;height:26px;fill:#F3D98B;display:block}
+.ctile.csp .csp-pct{font-family:'Tajawal',sans-serif;font-weight:900;font-size:22px;line-height:1;color:#F3D98B}
+.ctile.csp b{color:#6B4E06}
 
 /* 3) مختارة من المحل */
 .hpicks{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
@@ -199,6 +205,7 @@ body.store .offer .obbtn{background:linear-gradient(180deg,#F3D98B,#D4AF37 60%,#
 
 /* شيل عدّادات عدد المنتجات من صفحات العرض */
 #resultMeta{display:none!important}
+#catSub{display:none!important}
 #hAllCount{display:none!important}
 #hCats .hhead span{display:none!important}
 .ctile i{display:none!important}
