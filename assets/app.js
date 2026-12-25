@@ -1,6 +1,6 @@
 (function(){
   var S = window.SHOP || {};
-  var state = { data:null, pricesReady:false, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery', cust:load('wk_cust_v1',null), coupon:null, sizes:load('wk_sizes_v1',{}) };
+  var state = { data:null, pricesReady:false, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery', cust:load('wk_cust_v1',null), coupon:null, sizes:load('wk_sizes_v1',{}), gov:load('wk_gov_v1','') || 'الإسكندرية' };
   var $ = function(s,r){ return (r||document).querySelector(s); };
   state.form = load('wk_form_v1',{});
   function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v||d; }catch(e){ return d; } }
@@ -701,7 +701,55 @@
       +'<img src="'+esc(img)+'" alt="محلات وليد وكريم — استانلس ودهب صيني" decoding="async">'
       +'</div>';
   }
-  function renderHomeExtras(){ renderHeader(); renderAds(); }
+  function renderHomeExtras(){ renderHeader(); renderAds(); renderBest(); }
+  function starRow(n){
+    var out='';
+    for(var i=1;i<=5;i++){ out+='<span class="st'+(i<=Math.round(n)?' on':'')+'">★</span>'; }
+    return out;
+  }
+  function loadRevs(pid){
+    var box=$('#pRevs'); if(!box || !S.cloud) return;
+    box.innerHTML='';
+    fetch(S.cloud+(S.cloud.indexOf('?')>-1?'&':'?')+'action=prev&pid='+encodeURIComponent(pid),{cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j||!j.ok||!j.reviews||!j.reviews.length){ return; }
+        var sum=0; j.reviews.forEach(function(r){ sum+=Number(r.stars||5); });
+        var avg=sum/j.reviews.length;
+        box.innerHTML='<div class="rvhead"><b>تقييمات العملاء</b><span class="stars">'+starRow(avg)+'</span>'
+          + '<span class="rvavg">'+avg.toFixed(1)+' ('+j.reviews.length+')</span></div>'
+          + j.reviews.map(function(r){
+              return '<div class="rv"><div class="rvn">'+esc(r.name||'عميل')+'</div>'
+                + '<div class="stars sm">'+starRow(Number(r.stars||5))+'</div>'
+                + (r.text?'<div class="rvt">'+esc(r.text)+'</div>':'')+'</div>';
+            }).join('');
+      })
+      .catch(function(){});
+  }
+  function renderBest(){
+    var wrap=$('#bestSec'), row=$('#bestRow');
+    if(!wrap||!row||!S.cloud||!state.data) return;
+    if(window.__wkBest) { paintBest(window.__wkBest); return; }
+    fetch(S.cloud+(S.cloud.indexOf('?')>-1?'&':'?')+'action=best',{cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(j&&j.ok&&j.best){ window.__wkBest=j.best; paintBest(j.best); } })
+      .catch(function(){});
+  }
+  function paintBest(list){
+    var row=$('#bestRow'), wrap=$('#bestSec');
+    if(!row||!wrap||!state.data) return;
+    var prods=state.data.products, out=[];
+    (list||[]).forEach(function(b){
+      var p=prods.filter(function(x){ return x.n===b.n; })[0];
+      if(p && out.indexOf(p)<0) out.push(p);
+    });
+    if(!out.length){ wrap.hidden=true; return; }
+    row.innerHTML = out.slice(0,10).map(function(p){
+      var ph=(p.ph&&p.ph[0])?'<img src="'+esc(p.ph[0])+'" alt="" loading="lazy">':'<img class="mk" src="logo.png" alt="">';
+      return '<div class="rcard" data-id="'+esc(p.id)+'">'+ph+'<b>'+esc(p.n)+'</b></div>';
+    }).join('');
+    wrap.hidden=false;
+  }
 
 
 
@@ -774,6 +822,7 @@
       +   '<button class="btn gold buyadd" id="pAdd">أضف للسلة</button>'
       +   '<div class="buyrow"><button class="btn ghost buywa" id="pWa">اطلبي على واتساب</button><button class="btn ghost buyshare" id="pShare" aria-label="مشاركة المنتج" title="مشاركة / نسخ رابط المنتج">↗</button></div>'
       +   '<button class="favline'+(isFav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" aria-pressed="'+isFav(p.id)+'">'+(isFav(p.id)?'♥ في المفضلة':'♡ ضيفي للمفضلة')+'</button>'
+      +   '<div id="pRevs" class="prevs"></div>'
       + '</div>'
       + (function(){
           var simList=similarTo(p);
@@ -802,6 +851,7 @@
     var waBtn=$('#pWa'); if(waBtn) waBtn.onclick=orderOne;
     var shBtn=$('#pShare'); if(shBtn) shBtn.onclick=shareProduct;
     openSheet('#prodSheet','product', !!direct);
+    loadRevs(p.id);
     try{ history.replaceState({wk:'product',id:p.id,direct:!!direct},'',productUrl(p.id)); }catch(e){}
     var tr = $('#galTr');
     function galGo(i){
@@ -870,6 +920,22 @@
   /* ---------- حساب العميل والكوبون داخل السلة ---------- */
   function custOf(){ try{ var v=JSON.parse(localStorage.getItem('wk_cust_v1')||'null'); return v&&v.token? v : null; }catch(e){ return null; } }
   function couponVal(){ return state.coupon ? Number(state.coupon.val||0) : 0; }
+  var DEF_SHIP=[{n:'الإسكندرية',p:30,d:'١-٢ يوم'},{n:'البحيرة',p:45,d:'٢-٣ يوم'},{n:'الغربية',p:45,d:'٢-٣ يوم'},{n:'كفر الشيخ',p:45,d:'٢-٣ يوم'},{n:'الدقهلية',p:45,d:'٢-٣ يوم'},{n:'دمياط',p:45,d:'٢-٣ يوم'},{n:'القاهرة',p:50,d:'٢-٣ يوم'},{n:'الجيزة',p:50,d:'٢-٣ يوم'},{n:'القليوبية',p:50,d:'٢-٣ يوم'},{n:'الشرقية',p:55,d:'٢-٣ يوم'},{n:'المنوفية',p:50,d:'٢-٣ يوم'},{n:'الإسماعيلية',p:55,d:'٣-٤ يوم'},{n:'بورسعيد',p:55,d:'٣-٤ يوم'},{n:'السويس',p:55,d:'٣-٤ يوم'},{n:'شمال سيناء',p:80,d:'٤-٦ يوم'},{n:'جنوب سيناء',p:80,d:'٤-٦ يوم'},{n:'الفيوم',p:60,d:'٣-٤ يوم'},{n:'بني سويف',p:60,d:'٣-٤ يوم'},{n:'المنيا',p:65,d:'٣-٥ يوم'},{n:'أسيوط',p:70,d:'٤-٥ يوم'},{n:'سوهاج',p:70,d:'٤-٥ يوم'},{n:'قنا',p:75,d:'٤-٦ يوم'},{n:'الأقصر',p:75,d:'٤-٦ يوم'},{n:'أسوان',p:80,'d':'٤-٦ يوم'},{n:'البحر الأحمر',p:85,d:'٤-٦ يوم'},{n:'الوادي الجديد',p:90,d:'٥-٧ يوم'},{n:'مطروح',p:80,d:'٤-٦ يوم'}];
+  function zones(){ var sh=state.data&&state.data.shop&&state.data.shop.ship; return (sh&&sh.length)?sh:DEF_SHIP; }
+  function zoneOf(n){ return zones().filter(function(z){ return z.n===n; })[0] || null; }
+  function shipCost(total){
+    if(state.mode!=='delivery') return 0;
+    if(total>=freeOver()) return 0;
+    var z=zoneOf(state.gov);
+    return z ? Number(z.p||0) : 0;
+  }
+  function govRow(){
+    if(state.mode!=='delivery') return '';
+    var z=zoneOf(state.gov);
+    return '<div class="govrow"><label>المحافظة</label><select id="cGov">'
+      + zones().map(function(x){ return '<option value="'+esc(x.n)+'"'+(x.n===state.gov?' selected':'')+'>'+esc(x.n)+'</option>'; }).join('')
+      + '</select>' + (z?'<span class="govd">التوصيل خلال '+esc(z.d||'')+'</span>':'') + '</div>';
+  }
   function accountRow(){
     var c = custOf();
     if(c){
@@ -887,12 +953,14 @@
       + '<button type="button" id="cpApply">تطبيق</button></div><div id="cpMsg"></div>';
   }
   function checkoutHtml(items,total,hasAsk){
-    var disc = couponVal(), pay = Math.max(0,total-disc);
+    var disc = couponVal(), pay = Math.max(0,total-disc) + shipCost(total);
     var c = custOf();
     return '<div class="sum"><div class="ln"><span>إجمالي المنتجات</span><span>'+money(total)+(hasAsk?' +':'')+'</span></div>'
       + (hasAsk?'<div class="ln" style="font-size:11.5px;color:#96733f">في قطع بسعرها بيتحدد على واتساب</div>':'')
       + (state.mode==='delivery'
-          ? ((total>=freeOver() ? '' : '<div class="ln ship"><span>رسوم التوصيل</span><span>'+esc(deliveryNote())+'</span></div>')
+          ? ((total>=freeOver()
+                ? '<div class="ln ship"><span>الشحن</span><span>مجاني ✓</span></div>'
+                : '<div class="ln ship"><span>الشحن ('+esc(state.gov)+')</span><span>'+money(shipCost(total))+'</span></div>')
              + freeShipBlock(total))
           : '')
       + (disc>0 ? '<div class="ln ship"><span>خصم الكوبون</span><span>−'+money(disc)+'</span></div>' : '')
@@ -902,10 +970,12 @@
       + couponRow()
       + '<div class="seg"><button data-mode="delivery" class="'+(state.mode==='delivery'?'on':'')+'">توصيل</button>'
       + '<button data-mode="pickup" class="'+(state.mode==='pickup'?'on':'')+'">استلام من المحل</button></div>'
+      + govRow()
       + '<div class="fields">'
       + '<label class="fld"><span>الاسم</span><input id="cName" placeholder="اكتبي اسمك" autocomplete="name" value="'+esc((c&&c.name)||'')+'"></label>'
       + '<label class="fld"><span>رقم الموبايل (واتساب)</span><input id="cPhone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" value="'+esc((c&&c.phone)||'')+'"></label>'
       + (state.mode==='delivery' ? '<label class="fld"><span>العنوان بالتفصيل</span><input id="cAddr" placeholder="المحافظة / المنطقة / الشارع / علامة مميزة" autocomplete="street-address"></label>' : '<div style="font-size:12.5px;color:#8b8175;padding:4px 2px">الاستلام من: '+esc(S.addr)+'</div>')
+      + '<label class="fld"><span>إيميل (اختياري — لمتابعة الأوردر)</span><input id="cEmail" type="email" dir="ltr" style="text-align:right" placeholder="name@mail.com" autocomplete="email"></label>'
       + '<label class="fld"><span>ملاحظات (اختياري)</span><textarea id="cNote" rows="2" placeholder="أي تفاصيل تحبي تضيفيها"></textarea></label>'
       + '</div>'
       + '<p class="reassure">هنكلمك على واتساب لتأكيد الطلب والتوصيل قبل التنفيذ.</p>'
@@ -936,7 +1006,7 @@
       }
     }catch(e){}
     /* نحفظ اللي المستخدمة كتبته قبل أي إعادة رسم، حتى لو الخانة مش موجودة دلوقتي (وضع الاستلام) */
-    ['cName','cPhone','cAddr','cNote'].forEach(function(id){
+    ['cName','cPhone','cAddr','cNote','cEmail'].forEach(function(id){
       var el=document.getElementById(id);
       if(el) state.form[id]=el.value;
       keep[id]=state.form[id]||'';
@@ -965,7 +1035,7 @@
     var total = cartTotal();
     $('#checkoutArea').innerHTML = items.length ? checkoutHtml(items,total,hasAsk) : '';
     Object.keys(keep).forEach(function(id){ var el=document.getElementById(id); if(el) el.value=keep[id]; });
-    ['cName','cPhone','cAddr','cNote'].forEach(function(id){
+    ['cName','cPhone','cAddr','cNote','cEmail'].forEach(function(id){
       var el=document.getElementById(id);
       if(el) el.addEventListener('input', function(){ state.form[id]=el.value; save('wk_form_v1', state.form); });
     });
@@ -980,8 +1050,10 @@
     var items = cartItems(); if(!items.length) return;
     var name = ($('#cName')||{}).value || '';
     var phone = ($('#cPhone')||{}).value || '';
+    var emailV = ($('#cEmail')||{}).value || '';
     var addr = ($('#cAddr')||{}).value || '';
     var note = ($('#cNote')||{}).value || '';
+    var email = ($('#cEmail')||{}).value || '';
     if(!name.trim()){ toast('اكتبي الاسم الأول'); $('#cName').focus(); return; }
     var ph=phone.replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}).replace(/[^\d+]/g,'');
     if(ph.indexOf('+20')===0) ph='0'+ph.slice(3);
@@ -1021,6 +1093,8 @@
   function orderPayload(items,name,phone,addr,note){
     return { cid:'c'+Date.now()+Math.random().toString(36).slice(2,7),
       name:name.trim(), phone:phone, mode:state.mode, addr:addr.trim(), note:note.trim(),
+      gov: state.mode==='delivery' ? state.gov : '', ship: shipCost(cartTotal()),
+      email: ($('#cEmail')||{}).value || '',
       items: items.map(function(i){
         var e=effPrice(i.p,liveOffer());
         var nm=i.p.n + (isRing(i.p) && szOf(i.p.id) ? ' — مقاس '+szOf(i.p.id) : '');
@@ -1094,6 +1168,9 @@
     }
   }, true);
   document.addEventListener('change', function(e){
+    if(e.target && e.target.id==='cGov'){
+      state.gov = e.target.value; save('wk_gov_v1', state.gov); paintCart(); return;
+    }
     var sel = e.target && e.target.closest ? e.target.closest('[data-szfor]') : null;
     if(sel){
       state.sizes[sel.dataset.szfor] = sel.value;
@@ -1310,6 +1387,12 @@
 
   window.__wk = { open:function(id){ openProduct(id,true); }, get:function(){ return state.data; } };
   renderSocial((window.SHOP||{}));
+  function captureRef(){
+    try{
+      var m=location.search.match(/[?&]ref=([^&]+)/);
+      if(m && m[1]){ localStorage.setItem('wk_ref', decodeURIComponent(m[1])); }
+    }catch(e){}
+  }
   function startStore(){
     var cached=load('wk_data_v1',null);
     if(cached&&cached.products&&cached.products.length){
@@ -1348,5 +1431,6 @@
       },{threshold:0.04}).observe(card);
     }catch(e){}
   })();
+  captureRef();
   startStore();
 })();
