@@ -1,6 +1,6 @@
 (function(){
   var S = window.SHOP || {};
-  var state = { data:null, pricesReady:false, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery' };
+  var state = { data:null, pricesReady:false, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery', cust:load('wk_cust_v1',null), coupon:null };
   var $ = function(s,r){ return (r||document).querySelector(s); };
   state.form = load('wk_form_v1',{});
   function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v||d; }catch(e){ return d; } }
@@ -849,8 +849,74 @@
     }).filter(Boolean);
   }
   function cartTotal(){ var off=liveOffer(); return cartItems().reduce(function(s,i){ return s + (effPrice(i.p,off).now||0)*i.q; },0); }
+  /* ---------- حساب العميل والكوبون داخل السلة ---------- */
+  function custOf(){ try{ var v=JSON.parse(localStorage.getItem('wk_cust_v1')||'null'); return v&&v.token? v : null; }catch(e){ return null; } }
+  function couponVal(){ return state.coupon ? Number(state.coupon.val||0) : 0; }
+  function accountRow(){
+    var c = custOf();
+    if(c){
+      return '<div class="accrow"><span>مرحباً <b>'+esc(c.name||'')+'</b> · رصيدك <b>'+Number(c.points||0)+'</b> نقطة</span>'
+        + '<a href="account.html">حسابي</a></div>';
+    }
+    return '<div class="accrow"><span>عندك حساب؟ ادخل واكسب نقاط على الأوردر</span><a href="account.html">دخول</a></div>';
+  }
+  function couponRow(){
+    if(state.coupon){
+      return '<div class="cprow on"><span>كود <b dir="ltr">'+esc(state.coupon.code)+'</b> — خصم '+money(couponVal())+'</span>'
+        + '<button type="button" id="cpClear">إزالة</button></div>';
+    }
+    return '<div class="cprow"><input id="cCoupon" placeholder="كود الخصم (اختياري)" dir="ltr" autocomplete="off">'
+      + '<button type="button" id="cpApply">تطبيق</button></div><div id="cpMsg"></div>';
+  }
+  function checkoutHtml(items,total,hasAsk){
+    var disc = couponVal(), pay = Math.max(0,total-disc);
+    var c = custOf();
+    return '<div class="sum"><div class="ln"><span>إجمالي المنتجات</span><span>'+money(total)+(hasAsk?' +':'')+'</span></div>'
+      + (hasAsk?'<div class="ln" style="font-size:11.5px;color:#96733f">في قطع بسعرها بيتحدد على واتساب</div>':'')
+      + (state.mode==='delivery'
+          ? ((total>=freeOver() ? '' : '<div class="ln ship"><span>رسوم التوصيل</span><span>'+esc(deliveryNote())+'</span></div>')
+             + freeShipBlock(total))
+          : '')
+      + (disc>0 ? '<div class="ln ship"><span>خصم الكوبون</span><span>−'+money(disc)+'</span></div>' : '')
+      + '<div class="ln tot"><span>'+(state.mode==='delivery'?'المطلوب قبل التوصيل':'المطلوب عند الاستلام')+'</span><span>'+money(pay)+'</span></div>'
+      + '</div>'
+      + accountRow()
+      + couponRow()
+      + '<div class="seg"><button data-mode="delivery" class="'+(state.mode==='delivery'?'on':'')+'">توصيل</button>'
+      + '<button data-mode="pickup" class="'+(state.mode==='pickup'?'on':'')+'">استلام من المحل</button></div>'
+      + '<div class="fields">'
+      + '<label class="fld"><span>الاسم</span><input id="cName" placeholder="اكتبي اسمك" autocomplete="name" value="'+esc((c&&c.name)||'')+'"></label>'
+      + '<label class="fld"><span>رقم الموبايل (واتساب)</span><input id="cPhone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" value="'+esc((c&&c.phone)||'')+'"></label>'
+      + (state.mode==='delivery' ? '<label class="fld"><span>العنوان بالتفصيل</span><input id="cAddr" placeholder="المحافظة / المنطقة / الشارع / علامة مميزة" autocomplete="street-address"></label>' : '<div style="font-size:12.5px;color:#8b8175;padding:4px 2px">الاستلام من: '+esc(S.addr)+'</div>')
+      + '<label class="fld"><span>ملاحظات (اختياري)</span><textarea id="cNote" rows="2" placeholder="أي تفاصيل تحبي تضيفيها"></textarea></label>'
+      + '</div>'
+      + '<p class="reassure">هنكلمك على واتساب لتأكيد الطلب والتوصيل قبل التنفيذ.</p>'
+      + '<div class="pbar"><button class="btn gold" id="sendOrder" style="flex:1">إتمام الطلب</button></div>';
+  }
+  function applyCoupon(){
+    var el=$('#cCoupon'); if(!el) return;
+    var code=(el.value||'').trim().toUpperCase();
+    if(!code) return;
+    var btn=$('#cpApply'); if(btn){ btn.disabled=true; btn.textContent='…'; }
+    fetch(S.cloud,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'checkcoupon',code:code,total:cartTotal()})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j && j.ok){ state.coupon={code:j.code,val:j.val}; paintCart(); toast('الكود اتطبق ✓'); }
+        else { if(btn){ btn.disabled=false; btn.textContent='تطبيق'; } var m=$('#cpMsg'); if(m) m.innerHTML='<div class="cperr">'+esc((j&&j.why)||'الكود مش صالح')+'</div>'; }
+      })
+      .catch(function(){ if(btn){ btn.disabled=false; btn.textContent='تطبيق'; } toast('مفيش اتصال'); });
+  }
+
   function paintCart(){
     var keep={};
+    /* لو العميل داخل بحساب، اسمه ورقمه بيتعبّوا لوحدهما */
+    try{
+      var c0 = custOf();
+      if(c0){
+        if(!state.form.cName && c0.name) state.form.cName = c0.name;
+        if(!state.form.cPhone && c0.phone) state.form.cPhone = c0.phone;
+      }
+    }catch(e){}
     /* نحفظ اللي المستخدمة كتبته قبل أي إعادة رسم، حتى لو الخانة مش موجودة دلوقتي (وضع الاستلام) */
     ['cName','cPhone','cAddr','cNote'].forEach(function(id){
       var el=document.getElementById(id);
@@ -874,30 +940,7 @@
         + '<button class="cdel" data-del="'+esc(i.p.id)+'" aria-label="حذف من السلة" title="حذف">🗑</button></div>';
     }).join('') : '<div class="empty"><div class="big">🛒</div>السلة فاضية<br>اختاري قطعة وابدئي</div>';
     var total = cartTotal();
-    $('#checkoutArea').innerHTML = items.length ? (
-      !state.pricesReady
-      ? '<div class="sum"><div class="ln"><span>جاري تحميل الأسعار…</span><span><span class="psk"></span></span></div></div><p class="reassure">بنحمّل الأسعار الحالية قبل أي حساب — استني لحظة، ومش هينفع تبعت الأوردر قبلها.</p>'
-      : ('<div class="sum"><div class="ln"><span>إجمالي المنتجات</span><span>'+money(total)+(hasAsk?' +':'')+'</span></div>'
-      + (hasAsk?'<div class="ln" style="font-size:11.5px;color:#96733f">في قطع بسعرها بيتحدد على واتساب</div>':'')
-      + (state.mode==='delivery'
-          ? ((total>=freeOver()
-                ? ''
-                : '<div class="ln ship"><span>رسوم التوصيل</span><span>'+esc(deliveryNote())+'</span></div>')
-                + freeShipBlock(total)
-                + '<div class="ln tot"><span>المطلوب قبل التوصيل</span><span>'+money(total)+'</span></div>')
-          : '<div class="ln tot"><span>المطلوب عند الاستلام من المحل</span><span>'+money(total)+'</span></div>')
-      + '</div>'
-      + '<div class="seg"><button data-mode="delivery" class="'+(state.mode==='delivery'?'on':'')+'">توصيل</button>'
-      + '<button data-mode="pickup" class="'+(state.mode==='pickup'?'on':'')+'">استلام من المحل</button></div>'
-      + '<div class="fields">'
-      + '<label class="fld"><span>الاسم</span><input id="cName" placeholder="اكتبي اسمك" autocomplete="name"></label>'
-      + '<label class="fld"><span>رقم الموبايل (واتساب)</span><input id="cPhone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right"></label>'
-      + (state.mode==='delivery' ? '<label class="fld"><span>العنوان بالتفصيل</span><input id="cAddr" placeholder="المحافظة / المنطقة / الشارع / علامة مميزة" autocomplete="street-address"></label>' : '<div style="font-size:12.5px;color:#8b8175;padding:4px 2px">الاستلام من: '+esc(S.addr)+'</div>')
-      + '<label class="fld"><span>ملاحظات (اختياري)</span><textarea id="cNote" rows="2" placeholder="أي تفاصيل تحبي تضيفيها"></textarea></label>'
-      + '</div>'
-      + '<p class="reassure">هنكلمك على واتساب لتأكيد الطلب والتوصيل قبل التنفيذ.</p>'
-      + '<div class="pbar"><button class="btn gold" id="sendOrder" style="flex:1">إتمام الطلب</button></div>')
-    ) : '';
+    $('#checkoutArea').innerHTML = items.length ? checkoutHtml(items,total,hasAsk) : '';
     Object.keys(keep).forEach(function(id){ var el=document.getElementById(id); if(el) el.value=keep[id]; });
     ['cName','cPhone','cAddr','cNote'].forEach(function(id){
       var el=document.getElementById(id);
@@ -905,6 +948,9 @@
     });
     var send = $('#sendOrder');
     if(send) send.onclick = sendOrder;
+    var ap = $('#cpApply'); if(ap) ap.onclick = applyCoupon;
+    var cpIn = $('#cCoupon'); if(cpIn) cpIn.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); applyCoupon(); } });
+    var ccl = $('#cpClear'); if(ccl) ccl.onclick = function(){ state.coupon=null; paintCart(); };
   }
   function sendOrder(){
     if(!state.pricesReady){ toast('استني لحظة — بنحمّل الأسعار الحالية قبل أي أوردر'); return; }
@@ -954,6 +1000,12 @@
   }
   function orderDone(j){
     state.cart = {}; save('wk_cart_v1', state.cart);
+    state.coupon = null;
+    if(j && j.pts){
+      try{ var cu2=JSON.parse(localStorage.getItem('wk_cust_v1')||'null');
+        if(cu2 && cu2.token){ cu2.points=Number(cu2.points||0)+Number(j.pts); localStorage.setItem('wk_cust_v1',JSON.stringify(cu2)); }
+      }catch(e){}
+    }
     try{ save('wk_last_order_v1', {id:j.id,tok:j.tok,total:j.total,ts:Date.now()}); }catch(e){}
     var inv = location.origin + '/invoice.html?t=' + encodeURIComponent(j.tok||'');
     var cb=$('#cartBody'), ca=$('#checkoutArea');
@@ -961,6 +1013,7 @@
       + '<h3>تم استلام طلبك</h3>'
       + '<p class="odone-no">رقم الطلب <b dir="ltr">'+esc(j.id||'')+'</b></p>'
       + '<p class="odone-tot">الإجمالي '+money(j.total)+'</p>'
+      + (j.pts?'<p class="odone-pts">كسبت '+Number(j.pts)+' نقطة 🎁</p>':'')
       + '<p class="reassure" style="margin-top:8px">هنكلمك على واتساب لتأكيد التفاصيل والتوصيل.</p>'
       + '<a class="btn ghost" href="'+esc(inv)+'" target="_blank" rel="noopener" style="width:100%;margin-top:6px">عرض الفاتورة</a></div>';
     if(ca) ca.innerHTML = '<div class="pbar"><button class="btn gold" id="ordDone" style="flex:1">تمام</button></div>';
@@ -977,7 +1030,11 @@
       sendOrderWhatsApp(items,name,phone,addr,note,true);
     };
     if(!S.cloud){ fallback(); return; }
-    var body = { action:'order', order: orderPayload(items,name,phone,addr,note) };
+    var pl = orderPayload(items,name,phone,addr,note);
+    var cu = custOf();
+    if(cu){ pl.token = cu.token; }
+    if(state.coupon){ pl.coupon = state.coupon.code; }
+    var body = { action:'order', order: pl };
     fetch(S.cloud,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
       .then(function(r){ return r.json(); })
       .then(function(j){ if(j && j.ok){ orderDone(j); } else { fallback(); } })
@@ -1063,6 +1120,7 @@
       else if(k==='cats'){ goView('cats'); }
       else if(k==='fav'){ goView('fav'); }
       else if(k==='cart'){ paintCart(); openSheet('#cartSheet','cart'); paintNav(); }
+      else if(k==='account'){ location.href='account.html'; }
     };
   });
   var vPrev=$('#vPrev'), vNext=$('#vNext');
