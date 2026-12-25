@@ -1266,6 +1266,7 @@
     renderSocial(state.data && state.data.shop);
     openSheet('#aboutSheet','about');
   };
+  window.__wkNtfOpen = function(){ openSheet('#ntfSheet','ntf'); };
   $('#btnCart').onclick = function(){ paintCart(); openSheet('#cartSheet','cart'); paintNav(); };
   var btnFav=$('#btnFav');
   if(btnFav) btnFav.onclick=function(){ goView('fav'); };
