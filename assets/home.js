@@ -82,7 +82,7 @@
       +'<div class="row"><span class="ic">🏬</span><span><b>المحل</b>زنقة الستات، المنشية، الإسكندرية — استلام مباشر.</span></div>'
       +'<div class="row"><span class="ic">🚚</span><span><b>التوصيل</b>لكل مكان، والتفاصيل بتتأكد على واتساب قبل الشحن.</span></div>'
       +'<div class="row"><span class="ic">💬</span><span><b>الطلب</b>ابعتي القطع اللي عجبتك، وبنأكدلك المتاح والسعر النهائي.</span></div>'
-      +'<a class="wa2" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">💬 اطلب على واتساب</a>'
+      +'<a class="wa2" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">💬 اطلبي على واتساب</a>'
       +'<a class="hpol" href="trust.html">كل التفاصيل والسياسات ←</a></section>');
     main.appendChild(b);
   }
