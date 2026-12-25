@@ -157,19 +157,9 @@ body.store .skl.btn{height:38px;margin:16px 14px 14px;border-radius:999px}
 .backbtn{flex:0 0 auto;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid rgba(184,134,11,.45);background:#FFF8E8;color:#7A5200;font:inherit;font-weight:900;cursor:pointer}
 .backbtn.ghost{background:#fff}
 .backbtn:active{transform:scale(.97)}
-.catgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.catcard{position:relative;display:flex;align-items:center;gap:12px;text-align:start;padding:12px;border-radius:20px;border:1px solid rgba(11,17,25,.10);background:#fff;box-shadow:0 8px 24px rgba(120,95,40,.08);font:inherit;cursor:pointer;min-height:92px}
-.catcard img{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:0 0 auto;background:#F6EFE2}
-.catcard-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.catcard-txt b{font-size:17px;color:#16202B}
-.catcard-txt small{color:#7A6A4F;font-weight:700;font-size:12.5px}
-.catcard-arrow{font-size:26px;color:#B8860B;font-weight:900}
-.catcard.on{border-color:#D4AF37;background:#FFF8E8}
-.catcard:active{transform:scale(.98)}
 .cathead{margin-top:16px}
 .bottomnav button.on{background:linear-gradient(135deg,#F3D98B,#D4AF37);color:#0B1119;box-shadow:0 6px 16px rgba(184,134,11,.28)}
-@media(min-width:761px){.catgrid{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:380px){.catgrid{grid-template-columns:1fr}.viewhead h2{font-size:23px}}
+@media(max-width:380px){.viewhead h2{font-size:23px}}
 
 /* ===== الرئيسية الفخمة ===== */
 body.store #offerBanner{margin:14px 0 14px;border-radius:26px;overflow:hidden;box-shadow:0 20px 48px rgba(120,95,40,.20)}
@@ -251,9 +241,3 @@ body.store .chip.catchip.on b{color:#0B1119}
 body.store .chip.catchip.on small{color:#5C4300}
 body.store .chip.catchip.on img{outline:2px solid rgba(255,255,255,.75);outline-offset:-2px}
 body.store .chip.catchip:active{transform:scale(.97)}
-/* شبكة الأقسام في صفحة الأقسام: نفس السحب بالعرض */
-.catgrid{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity;touch-action:pan-x pan-y}
-.catgrid::-webkit-scrollbar{display:none}
-.catcard{flex:0 0 78%;max-width:320px;scroll-snap-align:start}
-@media(min-width:761px){.catcard{flex-basis:300px}}
-@media(max-width:380px){.catgrid{grid-template-columns:none}.catcard{flex-basis:84%}}

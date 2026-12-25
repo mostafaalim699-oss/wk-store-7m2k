@@ -455,21 +455,6 @@
       return p.c===c;
     });
   }
-  function renderCats(){
-    var box=$('#catGrid'); if(!box||!state.data) return;
-    var off=liveOffer();
-    var list=['الكل'].concat(discountedProducts().length?['__offer__']:[]).concat(visibleCats());
-    box.innerHTML=list.map(function(c){
-      var items=catProducts(c);
-      var ready=items.filter(hasPhoto);
-      var img=ready.length?ready[0].ph[0]:'logo.png';
-      var label=c==='__offer__'?'العروض':c==='الكل'?'كل المنتجات':c;
-      return '<button class="catcard'+(state.cat===c?' on':'')+'" type="button" data-open-cat="'+esc(c)+'" aria-label="افتحي قسم '+esc(label)+'">'
-        +'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="">'
-        +'<span class="catcard-txt"><b>'+esc(label)+'</b><small>'+items.length+' منتج'+(ready.length&&ready.length<items.length?' • '+ready.length+' بصورة':'')+'</small></span>'
-        +'<span class="catcard-arrow" aria-hidden="true">‹</span></button>';
-    }).join('');
-  }
   function paintNav(){
     var cartOpen=$('#cartSheet') && $('#cartSheet').classList.contains('on');
     var active=cartOpen?'cart':state.view==='cats'||state.view==='cat'||state.view==='offers'?'cats':state.view==='fav'?'fav':'home';
@@ -496,7 +481,7 @@
       document.querySelectorAll(sel).forEach(function(el){ el.classList.toggle('viewhide', !inHome); });
     });
     /* الرئيسية إعلانات بس: مفيش بحث منتجات ولا شبكة منتجات فيها.
-       الأقسام = صفحة المنتجات: شبكة الأقسام فوق وكل المنتجات تحتها. */
+       الأقسام = صفحة المنتجات: شريط بطاقات سحب بالعرض وكل المنتجات تحته. */
     ['#searchBox','#suggestBox','#chips','.toolbar','#resultMeta','#grid','#loadMore'].forEach(function(sel){
       var el=$(sel); if(el) el.classList.toggle('viewhide', inHome);
     });
@@ -510,7 +495,6 @@
         var back=ch.querySelector('[data-go-cats]'); if(back){ back.textContent=view==='offers'?'→ الرئيسية':'→ الأقسام'; back.toggleAttribute('data-go-home',view==='offers'); if(view!=='offers') back.removeAttribute('data-go-home'); }
       }
     }
-    if(inCats) renderCats();
     if(state.data){ chips(); grid(); renderRecent(); }
     paintNav();
     window.scrollTo({top:0,behavior:fromHistory?'auto':'smooth'});
@@ -601,7 +585,7 @@
 
 
 
-  function render(){ renderBanner(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); renderCats(); paintNav(); }
+  function render(){ renderBanner(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); paintNav(); }
 
   /* ---------- product ---------- */
   function openProduct(id, direct){
@@ -811,8 +795,6 @@
     if(sugCat){ state.q=sugCat.dataset.suggestLabel; var si3=$('#searchInput'); if(si3) si3.value=state.q; var cs3=$('#clearSearch'); if(cs3) cs3.hidden=false; goView('cat',sugCat.dataset.suggestCat); return; }
     var adEl=t.closest('[data-ad-dest]');
     if(adEl){ goAdDest({type:adEl.dataset.adDest,value:adEl.dataset.adValue||''}); return; }
-    var openCat=t.closest('[data-open-cat]');
-    if(openCat){ var oc=openCat.dataset.openCat; if(oc==='الكل') goView('cats'); else if(oc==='__offer__') goView('offers'); else goView('cat',oc); return; }
     if(t.closest('[data-go-home]')){ goView('home'); return; }
     if(t.closest('[data-go-cats]')){ goView('cats'); return; }
     if(t.closest('[data-go-all]')){ goView('cats'); return; }
