@@ -1,5 +1,5 @@
-var CACHE = 'wk-v80';
-var BUILD='96';
+var CACHE = 'wk-v81';
+var BUILD='101';
 var SHELL = ['./','index.html','admin.html','assets/style.css','assets/theme.css','assets/app.js','assets/home.js','assets/home.css','assets/fonts.css','assets/config.js','assets/admin.js','data.json','manifest.json','manifest-admin.json','icon-192.png?v=2','icon-512.png?v=2','icon-180.png?v=2','icon-maskable-512.png?v=2','favicon-32.png','favicon-64.png','logo.png','img/header-home.svg','assets/qr-store.svg','qr-poster.html','offline.html'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
@@ -31,11 +31,11 @@ self.addEventListener('fetch', function(e){
   /* الصور: من الكاش الأول */
   if(req.destination === 'image' || /\/img\//.test(url.pathname)){
     e.respondWith(caches.match(req).then(function(hit){
-      return hit || fetch(req).then(function(res){
-        var copy = res.clone();
-        caches.open(CACHE).then(function(c){ c.put(req, copy); });
+      if(hit && hit.ok) return hit;
+      return fetch(req).then(function(res){
+        if(res && res.ok){ var copy = res.clone(); caches.open(CACHE).then(function(c){ c.put(req, copy); }); }
         return res;
-      }).catch(function(){ return hit; });
+      }).catch(function(){ return hit || Response.error(); });
     }));
     return;
   }
