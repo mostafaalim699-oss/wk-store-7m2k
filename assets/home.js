@@ -17,7 +17,7 @@
     if(cats) cats.textContent='حلق • سلاسل • انسيالات • كوليهات • خواتم • أساور • غوايش — بنختارها واحدة واحدة';
     var cta=el('<div class="hcta"><button class="hbtn gold" id="hGoCats" type="button">تصفّحي الأقسام</button>'
       +'<a class="hbtn ghost" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">اطلبي على واتساب</a></div>');
-    var tr=el('<div class="htrust"><span>🚚 توصيل لكل مكان</span><span>🏬 استلام من المحل</span><span>💬 رد سريع على واتساب</span></div>');
+    var tr=el('<div class="htrust"><span>🚚 توصيل لكل مكان</span><span>🏬 استلام من المحل</span></div>');
     card.appendChild(cta); card.appendChild(tr);
     var go=document.getElementById('hGoCats');
     if(go) go.onclick=function(){ var s=document.getElementById('hCats'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); else scrollTo('#shop'); };
