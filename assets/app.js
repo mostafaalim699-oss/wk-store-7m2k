@@ -513,14 +513,20 @@
     /* الرئيسية إعلانات بس: مفيش بحث منتجات ولا شبكة منتجات فيها.
        الأقسام = صفحة المنتجات: شريط بطاقات سحب بالعرض وكل المنتجات تحته. */
     /* الرئيسية بقت: هيرو + بانر العروض + المنتجات */
-    ['#searchBox','#suggestBox','#chips','#catsHost','#hAllHead','.toolbar','#resultMeta','#grid','#loadMore'].forEach(function(sel){
+    ['#searchBox','#suggestBox','#chips','.toolbar','#resultMeta','#grid','#loadMore'].forEach(function(sel){
       var el=$(sel); if(el) el.classList.toggle('viewhide', inHome);
+    });
+    /* شبكة الأقسام وعنوان «كل المنتجات» بتاعين تاب الأقسام بس.
+       صفحة القسم / المفضلة / العروض بتبدأ بالمنتجات على طول. */
+    ['#catsHost','#hAllHead'].forEach(function(sel){
+      var el=$(sel); if(el) el.classList.toggle('viewhide', !inCats);
     });
     var rs=$('#recentSec'); if(rs) rs.classList.toggle('viewhide', inHome||inCats);
     var cv=$('#catsView'); if(cv) cv.hidden=!inCats;
     var ch=$('#catHead');
     if(ch){
-      ch.hidden=!inCat;
+      /* صفحة القسم من غير أي هيدر: اسم القسم والرئيسية وعدّاد المنتجات اتشالوا */
+      ch.hidden=!(view==='fav'||view==='offers');
       if(inCat){
         $('#catTitle').textContent=view==='fav'?'المفضلة':(view==='offers'||state.cat==='__offer__')?'العروض':state.cat;
         var back=ch.querySelector('[data-go-cats]'); if(back){ back.textContent=view==='offers'?'→ الرئيسية':'→ الأقسام'; back.toggleAttribute('data-go-home',view==='offers'); if(view!=='offers') back.removeAttribute('data-go-home'); }
