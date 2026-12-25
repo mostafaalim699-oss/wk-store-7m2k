@@ -365,3 +365,15 @@ body.fab-hold .fab{display:none!important}
 .cprow.on button{background:#fff;border:1px solid #cfe6d8;color:#1c7a45;height:32px}
 .cperr{font-size:11.5px;color:#b3261e;padding:0 2px 6px}
 .odone-pts{margin:6px 0 0;font-size:13px;font-weight:800;color:#96733f}
+
+/* ---------- مقاس الخاتم ---------- */
+.sizesel{margin:10px 0 12px;background:#fbf7f0;border:1px solid var(--line);border-radius:14px;padding:10px 11px}
+.szh{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:#5b5348;margin-bottom:8px}
+.szh a{font-size:11.5px;color:#96733f;text-decoration:none;font-weight:800}
+.szchips{display:flex;gap:6px;flex-wrap:wrap}
+.szc{width:38px;height:38px;border-radius:11px;background:#fff;border:1px solid var(--line);font-weight:800;font-size:13px;color:#5b5348}
+.szc.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.szhint{font-size:11px;color:var(--muted);margin-top:8px}
+.szhint.warn{color:#b3261e;font-weight:800}
+.csz{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11px;color:#8b8175}
+.csz select{font-size:11.5px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800;color:#231f1b}
