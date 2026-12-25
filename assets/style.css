@@ -175,7 +175,7 @@ a.postlink{color:#8a6a3a;text-decoration:underline;font-weight:700}
 
 /* عروض الشهر */
 .offer{margin:14px 0 4px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#2b2620,#4a3f31 60%,#6b543a);color:#f7f1e6;box-shadow:var(--shadow);display:flex;flex-direction:column}
-.offer .obimg img{width:100%;display:block;max-height:190px;object-fit:cover}
+.offer .obimg img{width:100%;display:block;max-height:230px;object-fit:contain;background:#0E1116}
 .offer .obfoot{padding:9px 10px 10px;display:flex}
 .offer .obbtn{flex:1;border:0;border-radius:11px;padding:11px;background:var(--gold);color:#231f1b;font-weight:800;font-size:13.5px;font-family:inherit;cursor:pointer}
 .offer .obbtn:active{transform:scale(.99)}
@@ -347,3 +347,41 @@ footer a.tg{background:#229ed9;margin-inline-start:8px}
 .updb-btns{display:flex;gap:8px;flex:0 0 auto}
 .updb .updb-later{background:transparent;color:inherit;border:1px solid currentColor;opacity:.75}
 @media(max-width:560px){.installcard{flex-wrap:wrap}.installcard-btn{width:100%}}
+/* ===== إصلاحات المراجعة (معاينة فقط لحد الموافقة) ===== */
+/* 2) زرار «عرض منتجات أكتر» كان مدفون تحت زرار السلة العائم */
+.loadmore{margin-bottom:calc(104px + env(safe-area-inset-bottom))}
+main.wrap{padding-bottom:8px}
+@media(max-width:699px){#recentSec{margin-bottom:calc(96px + env(safe-area-inset-bottom))}}
+
+/* 4) اللايت بوكس يغطي الشاشة بالكامل فوق صفحة المنتج */
+.viewer{z-index:300;background:rgba(12,10,8,.985)}
+.viewer img{max-height:100dvh;max-width:100vw;width:auto;height:auto}
+.vclose,.vnav{z-index:301}
+.vclose{top:calc(12px + env(safe-area-inset-top))}
+.vnav{width:44px;height:44px}
+.toast{z-index:320}
+
+/* 4ب) سطر التوصيل في صفحة المنتج مايتقطعش تحت شريط الأزرار */
+#prodSheet .sc{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#prodSheet .pbar{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+#cartSheet .sc{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+
+/* 1) شريط الفلاتر: شبكة منظمى عمودين متساويين */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar .tool{flex:1 1 calc(50% - 4px);justify-content:space-between;min-height:44px;padding:8px 12px}
+.toolbar .tool.check{justify-content:center;gap:9px}
+.toolbar .tool.check input{width:18px;height:18px;margin:0}
+.toolbar .favtool{flex:1 1 100%;justify-content:center;background:#fff}
+
+/* ===== وصف المنتج ===== */
+.pdesc{margin:10px 0 0;font-size:13px;line-height:1.85;color:#5A6673}
+/* نطاق العرض فوق زرار «شوف العروض» */
+.obscope{text-align:center;font-size:12.5px;font-weight:800;color:#8A5F08;background:#FFF6E2;border-top:1px solid #F0E2C4;padding:9px 12px}
+
+/* ===== كارت «الصورة قريبًا» بشكل محترم (د) ===== */
+.card .ph.phx{background:linear-gradient(180deg,#FBF7EF,#F3ECDD);border:1px dashed #D9C79A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.card .ph.phx img.mk{width:34px;height:34px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid #E6DFD1;padding:3px;opacity:.95}
+.card .ph.phx .pxt{font-size:10.5px;font-weight:800;color:#8A7A5C;background:transparent;position:static;padding:0}
+#prodSheet .phx.in{background:linear-gradient(180deg,#FBF7EF,#F3ECDD);border:1px dashed #D9C79A}
+#prodSheet .phx.in img.mk{width:74px;height:74px;border-radius:50%;object-fit:contain;background:#fff;border:1px solid #E6DFD1;padding:6px;opacity:1}
+#prodSheet .phx.in .pxt{color:#8A7A5C;font-weight:800}
