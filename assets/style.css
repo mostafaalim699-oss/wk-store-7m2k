@@ -4,7 +4,7 @@
   --bg:#fbf8f4; --ink:#231f1b; --muted:#8b8175; --gold:#b08d57; --gold-d:#96733f;
   --card:#fff; --line:#ece4d8; --ok:#25a35a; --shadow:0 6px 22px rgba(60,45,25,.08);
 }
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overscroll-behavior-y:contain}
 body{background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;font-size:15px;line-height:1.5}
 img{display:block;max-width:100%}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
