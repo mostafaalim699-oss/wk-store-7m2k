@@ -92,7 +92,7 @@
     var url = (S.cloud ? S.cloud + (S.cloud.indexOf('?')>-1?'&':'?') + 'action=data' : '');
     if(!url) return base.then(function(d){ if(!validData(d)) throw 0; return d; });
     return fetchJson(url, 6000)
-      .then(function(d){ if(!validData(d)) throw 0; save('wk_data_v1',d); return d; })
+      .then(function(d){ if(!validData(d)) throw 0; save('wk_data_v1',d); state.liveData=true; return d; })
       .catch(function(){ return base; })
       .then(function(d){ if(!validData(d)) throw 0; return d; });
   }
@@ -419,7 +419,7 @@
     var el=document.getElementById('offerBanner'); if(!el) return;
     var off=liveOffer();
     /* البانر بقى HTML ثابت: لو البيانات لسه ماوصلتش نسيب النص الثابت ظاهر بدل ما نخفيه ونعمل قفزة */
-    if(!off){ if(!state.data) return; obStop(); el.hidden=true; el.innerHTML=''; return; }
+    if(!off){ if(!state.data || !state.liveData) return; obStop(); el.hidden=true; el.innerHTML=''; return; }
     var imgs=[]; /* بانر نصي: صور العروض القديمة فيها وعد زيادة عن العرض الحقيقي */
     var scopeCats=(off.cats||[]).filter(Boolean);
     var allCats=(state.data&&state.data.cats)||[];
