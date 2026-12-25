@@ -54,3 +54,32 @@ body.store .home-intro-delivery{display:none}
 .htrust-band .row b{display:block;color:#16202B;font-size:13px}
 .htrust-band .wa2{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:12px;border-radius:13px;background:linear-gradient(135deg,#F3D98B,#D4AF37 55%,#B8860B);color:#0B1119;font-weight:900;font-size:13.5px;text-decoration:none}
 .htrust-band .hpol{display:block;text-align:center;margin-top:10px;font-size:12px;font-weight:800;color:#8A5F08;text-decoration:none}
+
+/* ===== الهيدر: عرض كامل، لازق في الهيرو، تدرّج بني دافي يناسب الدهبي ===== */
+body.store .home-header-top{padding:0;margin-top:6px;margin-bottom:0}
+body.store .home-header{max-width:none;margin:0;border-radius:0;border:0;border-bottom:1px solid rgba(212,175,55,.40);box-shadow:none;background:linear-gradient(115deg,#2B1A0E 0%,#4A2F17 36%,#6B4522 66%,#8A5C2C 100%)}
+body.store .home-header img{width:100%;height:auto;display:block;filter:sepia(.42) saturate(1.12) hue-rotate(-6deg) brightness(1.02);opacity:.98}
+/* الهيرو: تدرّج بني من فوق لتحت، بالعرض الكامل، ولازق في اللي فوقه */
+body.store .home-intro-card{
+  width:100vw;margin-inline:calc(50% - 50vw);margin-top:0;margin-bottom:0;
+  padding:30px 20px 26px;border-radius:0;border:0;
+  color:#FFF8EA;
+  background:
+    radial-gradient(520px 220px at 88% -14%, rgba(243,217,139,.20), transparent 62%),
+    linear-gradient(180deg,#2A1D12 0%,#3D2B1A 42%,#4E3823 70%,#5F4830 100%);
+  box-shadow:none;
+}
+body.store .home-intro-card:after{height:1px;opacity:.9;background:linear-gradient(90deg,transparent,rgba(243,217,139,.9),transparent)}
+body.store .home-intro-card h2{color:#FFFFFF}
+body.store .home-intro-card h2 em{color:#F3D98B}
+body.store .home-intro-cats{color:#EDE2CE}
+
+/* تدرّجات ناعمة في الخلفيات الكبيرة والعناصر المهمة */
+body.store{background:linear-gradient(180deg,#FBF7EF 0%,#F5EEE0 45%,#F9F4E9 100%)}
+body.store .htrust-band{background:linear-gradient(135deg,#FFFDF8 0%,#FBF3E2 60%,#F6EAD3 100%)}
+body.store .hhead h2{color:#2A1D12}
+body.store .bottomnav{background:linear-gradient(180deg,rgba(255,253,248,.97),rgba(249,241,227,.99))}
+body.store .offer{background:linear-gradient(180deg,#FFFDF8,#FBF4E4)}
+
+
+body.store #offerBanner{margin-top:0}
