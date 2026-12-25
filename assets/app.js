@@ -297,25 +297,28 @@
   function completeTo(p, taken){
     var off=liveOffer(), base=priceNow(p,off);
     var mine=designTokens(p);
-    var pref=(COMPLETE[p.c]||[]).map(normAr);
+    var order=(COMPLETE[p.c]||[]).map(normAr);
     var pool=state.data.products.filter(function(x){
       return x.id!==p.id && x.c!==p.c && x.s!==0 && hasPhoto(x) && (!taken || taken.indexOf(x.id)<0);
     });
-    var rows=pool.map(function(x){
-      var v=priceNow(x,off);
-      var d=(base==null||v==null)?1e9:Math.abs(v-base);
-      var pi=pref.indexOf(normAr(x.c)); if(pi<0) pi=pref.length+1;
-      return {x:x, sc:designScore(mine,designTokens(x)), d:d, near:(base!=null&&d<=base*0.4), pi:pi};
+    var groups={};
+    pool.forEach(function(x){ var k=normAr(x.c); (groups[k]=groups[k]||[]).push(x); });
+    /* جوه كل قسم: التصميم الأول، وبعدين أقرب سعر. الترتيب بين الأقسام ثابت بالأولوية. */
+    var queues={};
+    order.forEach(function(cat){
+      queues[cat]=(groups[cat]||[]).map(function(x){
+        var v=priceNow(x,off);
+        return {x:x, sc:designScore(mine,designTokens(x)), d:(base==null||v==null)?1e9:Math.abs(v-base)};
+      }).sort(function(a,b){ return (b.sc-a.sc)||(a.d-b.d); });
     });
-    function byDesign(a,b){ return (b.sc-a.sc)||(a.d-b.d)||(a.pi-b.pi); }
-    var t1=rows.filter(function(r){return r.sc>=1 && r.near;}).sort(byDesign);
-    var t2=rows.filter(function(r){return r.sc>=1 && !r.near;}).sort(byDesign);
-    var t3=rows.filter(function(r){return r.sc<1 && r.near;}).sort(byDesign);
-    var t4=rows.filter(function(r){return r.sc<1 && !r.near;}).sort(function(a,b){ return (a.pi-b.pi)||(a.d-b.d); });
     var out=[], seen={};
-    [t1,t2,t3,t4].forEach(function(list){
-      list.forEach(function(r){ if(out.length<6 && !seen[r.x.id]){ seen[r.x.id]=1; out.push(r.x); } });
-    });
+    function push(x){ if(out.length<6 && x && !seen[x.id]){ seen[x.id]=1; out.push(x); } }
+    for(var round=0; round<2; round++){
+      order.forEach(function(cat){
+        var q=queues[cat]||[];
+        for(var i=0;i<q.length;i++){ if(!seen[q[i].x.id]){ push(q[i].x); break; } }
+      });
+    }
     return out;
   }
   function resetLimit(){ state.limit=24; }
