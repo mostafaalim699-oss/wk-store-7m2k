@@ -146,3 +146,53 @@ body.store .skl.w70{width:70%}body.store .skl.w45{width:45%}
 body.store .skl.btn{height:38px;margin:16px 14px 14px;border-radius:999px}
 @keyframes wkShine{from{background-position:180% 0}to{background-position:-20% 0}}
 @media (prefers-reduced-motion:reduce){body.store .skel .ph,body.store .skl{animation:none}body.store .card,body.store .btn,body.store .chip{transition:none}}
+
+/* ===== تنقل الأقسام ===== */
+.viewhide{display:none!important}
+.catsview{padding:6px 0 30px}
+.viewhead{display:flex;align-items:center;gap:12px;margin:14px 0 16px}
+.viewhead h2{margin:0;font-size:26px;line-height:1.25;color:#16202B}
+.viewhead p{margin:2px 0 0;color:#7A6A4F;font-size:13.5px;font-weight:700}
+.viewhead>div{flex:1;min-width:0}
+.backbtn{flex:0 0 auto;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid rgba(184,134,11,.45);background:#FFF8E8;color:#7A5200;font:inherit;font-weight:900;cursor:pointer}
+.backbtn.ghost{background:#fff}
+.backbtn:active{transform:scale(.97)}
+.catgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.catcard{position:relative;display:flex;align-items:center;gap:12px;text-align:start;padding:12px;border-radius:20px;border:1px solid rgba(11,17,25,.10);background:#fff;box-shadow:0 8px 24px rgba(120,95,40,.08);font:inherit;cursor:pointer;min-height:92px}
+.catcard img{width:64px;height:64px;border-radius:16px;object-fit:cover;flex:0 0 auto;background:#F6EFE2}
+.catcard-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.catcard-txt b{font-size:17px;color:#16202B}
+.catcard-txt small{color:#7A6A4F;font-weight:700;font-size:12.5px}
+.catcard-arrow{font-size:26px;color:#B8860B;font-weight:900}
+.catcard.on{border-color:#D4AF37;background:#FFF8E8}
+.catcard:active{transform:scale(.98)}
+.cathead{margin-top:16px}
+.bottomnav button.on{background:linear-gradient(135deg,#F3D98B,#D4AF37);color:#0B1119;box-shadow:0 6px 16px rgba(184,134,11,.28)}
+@media(min-width:761px){.catgrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:380px){.catgrid{grid-template-columns:1fr}.viewhead h2{font-size:23px}}
+
+/* ===== الرئيسية الفخمة ===== */
+body.store #offerBanner{margin:14px 0 14px;border-radius:26px;overflow:hidden;box-shadow:0 20px 48px rgba(120,95,40,.20)}
+body.store .hero{position:relative;overflow:hidden;background:radial-gradient(700px 380px at 85% -20%,rgba(212,175,55,.35),transparent 60%),linear-gradient(135deg,#0B1119,#16202B 58%,#2A2013);color:#F5EFE0;border:1px solid rgba(212,175,55,.45)}
+body.store .hero h1{color:#F3D98B}
+body.store .hero p{color:#E8E0CD}
+body.store .hero .eyebrow{color:#0B1119;background:linear-gradient(135deg,#F3D98B,#D4AF37)}
+body.store .hero-points span{background:rgba(255,255,255,.10);color:#F5EFE0;border:1px solid rgba(212,175,55,.35)}
+.home-extras{margin:18px 0 4px}
+.home-sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 12px}
+.home-sec-head h2{margin:0;font-size:21px;color:#16202B}
+.home-more{border:0;background:transparent;color:#8A5F08;font:inherit;font-weight:900;cursor:pointer;min-height:40px}
+.home-cats{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.home-cats::-webkit-scrollbar{display:none}
+.home-cat{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 8px;border-radius:20px;border:1px solid rgba(184,134,11,.30);background:linear-gradient(180deg,#fff,#FFF8E8);font:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(120,95,40,.08)}
+.home-cat img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid rgba(212,175,55,.65)}
+.home-cat b{font-size:14.5px;color:#16202B}
+.home-cat small{color:#7A6A4F;font-weight:700;font-size:11.5px}
+.home-cat:active{transform:scale(.97)}
+.home-feat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:761px){.home-feat{grid-template-columns:repeat(4,1fr)}}
+
+.hero-photo{position:relative;flex:0 0 auto;width:190px;height:230px;margin:0;border-radius:22px;overflow:hidden;border:2px solid rgba(212,175,55,.65);box-shadow:0 18px 42px rgba(0,0,0,.38)}
+.hero-photo>img:first-child{width:100%;height:100%;object-fit:cover;display:block}
+.hero-logo-badge{position:absolute;bottom:10px;inset-inline-start:10px;width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(243,217,139,.9);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+@media(max-width:560px){.hero-photo{width:118px;height:150px;border-radius:18px}.hero-logo-badge{width:40px;height:40px}}
