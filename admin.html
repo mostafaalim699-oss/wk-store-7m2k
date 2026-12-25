@@ -110,6 +110,23 @@ body{background:#f4efe7}
   </div>
   <div id="tab-ads" hidden>
       <div class="form" style="margin-bottom:12px">
+        <h3>صورة الهيدر</h3>
+        <p class="hint">دي الصورة الكبيرة اللي بتظهر في أول الرئيسية فوق بنرات الإعلانات على طول. الصورة الافتراضية مستلهمة من اللوجو ومكتوب فيها عن المحل، وتقدر تغيّرها بصورة من موبايلك أو رابط، واختيارك هيبقى له الأولوية. «رجوع للافتراضي» بيرجّع الصورة الافتراضية. بعد الحفظ اضغط «نشر التغييرات».</p>
+        <div class="f"><label>معاينة صورة الهيدر (بالعرض الكامل زي ما هتظهر في الرئيسية)</label><div id="headerPreview" style="border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0B1119"></div></div>
+        <div class="f"><label>تغيير صورة الهيدر</label><label class="btn ghost" style="display:flex;padding:11px">📷 اختار صورة كبيرة من موبايلك<input type="file" id="headerFile" accept="image/*" hidden></label>
+        <p class="hint">اختار صورة عريضة (أفقية) عشان تبان كبيرة وواضحة من غير قص. الصورة بتتضغط تلقائيًا.</p><input id="headerImgUrl" placeholder="أو حط رابط صورة https://…" dir="ltr" style="margin-top:8px"></div>
+        <div class="f"><label>الضغط على صورة الهيدر يدخّل العميلة على إيه؟ (اختياري)</label><select id="headerDest">
+        <option value="none">بدون رابط (للعرض بس)</option>
+        <option value="offers">صفحة العروض (كل اللي عليه خصم)</option>
+        <option value="cat">قسم معين من أقسام المتجر</option>
+        <option value="search">بحث / تشكيلة بكلمة (زي فرزاتشي)</option>
+        <option value="url">رابط خارجي (واتساب / صفحة)</option></select></div>
+        <div class="f" id="headerDestCatWrap" hidden><label>اختار القسم</label><select id="headerDestCat"></select></div>
+        <div class="f" id="headerDestSearchWrap" hidden><label>كلمة البحث / التشكيلة</label><input id="headerDestSearch" placeholder="مثال: فرزاتشي"></div>
+        <div class="f" id="headerDestUrlWrap" hidden><label>الرابط الخارجي</label><input id="headerDestUrl" dir="ltr" placeholder="https://…"></div>
+        <div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary" id="headerSave" style="flex:1">حفظ صورة الهيدر</button><button class="btn ghost" id="headerReset" style="flex:0 0 auto;padding:14px 16px">رجوع للافتراضي</button></div>
+      </div>
+      <div class="form" style="margin-bottom:12px">
         <h3>بنرات إعلانات الرئيسية</h3>
         <p class="hint">دي البنرات اللي بتظهر في الشاشة الرئيسية بس. ضيف بنر بصورة وعنوان ونص وزر اختياري، رتّبه وفعّله أو وقّفه، وبعدين اضغط «نشر التغييرات».</p>
       </div>
@@ -142,7 +159,7 @@ body{background:#f4efe7}
       <p class="hint">حط لينك كل صفحة في الخانة بتاعتها. الأيقونات الأربعة ظاهرة في المتجر دايماً: الخانة اللي تسيبها فاضية، الأيقونة بتاعتها بتقول «قريبًا» لحد ما تحط اللينك، وبعدها بتفتح الصفحة على طول.</p>
       <div class="f"><label>التوصيل المجاني للأوردرات فوق (جنيه)</label><input id="setFreeOver" inputmode="numeric" placeholder="1000"></div>
       <div class="f"><label>نص سياسة التوصيل</label><textarea id="setDeliveryNote" rows="2" placeholder="رسوم التوصيل على حسب المكان وبالاتفاق، وتُؤكد على واتساب قبل تأكيد الطلب"></textarea></div>
-      <p class="hint">صور الرئيسية بتتضاف من تبويب «الإعلانات» كبنرات، وتقدر ترتبها وتفعّلها أو توقفها من هناك.</p>
+      <p class="hint">صورة الهيدر الكبيرة وبنرات الرئيسية بتتظبط من تبويب «الإعلانات»: صورة الهيدر فوق، والبنرات تحتها بترتيبها وتفعيلها.</p>
       <div class="f"><label>اسم المحل</label><input id="setName"></div>
       <div class="f"><label>العنوان</label><input id="setAddr"></div>
       <button class="btn ghost" id="saveSettings" style="width:100%">حفظ الإعدادات</button>
@@ -171,7 +188,7 @@ body{background:#f4efe7}
 </div>
 <div class="toast" id="toast"></div>
 <script src="assets/config.js?v=34"></script>
-<script src="assets/admin.js?v=40"></script>
+<script src="assets/admin.js?v=44"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 </body>
 </html>

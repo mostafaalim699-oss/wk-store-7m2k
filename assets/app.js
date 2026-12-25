@@ -477,7 +477,7 @@
     var inCats=view==='cats';
     var inCat=view==='cat'||view==='fav'||view==='offers';
     var inHome=view==='home';
-    ['.hero','#offerBanner','#homeAdsTop','#installCard','#socialRow','#homeExtras','.trust','.faq','footer'].forEach(function(sel){
+    ['.hero','#offerBanner','#homeHeaderTop','#homeAdsTop','#installCard','#socialRow','#homeExtras','.trust','.faq','footer'].forEach(function(sel){
       document.querySelectorAll(sel).forEach(function(el){ el.classList.toggle('viewhide', !inHome); });
     });
     /* الرئيسية إعلانات بس: مفيش بحث منتجات ولا شبكة منتجات فيها.
@@ -581,7 +581,21 @@
         +((a.title||a.text||btn)?'</div>':'')+'</article>';
     }).join('');
   }
-  function renderHomeExtras(){ renderAds(); }
+  /* صورة الهيدر الكبيرة فوق بنرات الإعلانات: اختيار صاحب المحل من
+     الإدارة (shop.headerImg) له الأولوية، ولو ما اختارش حاجة تظهر
+     الصورة الافتراضية المستلهمة من اللوجو. الربط اختياري بنفس وجهات البنرات. */
+  function renderHeader(){
+    var box=$('#homeHeader'); if(!box||!state.data) return;
+    var shop=state.data.shop||{};
+    var img=String(shop.headerImg||'').trim();
+    if(!/^(https?:\/\/|data:image\/|img\/)/i.test(img)) img='img/header-home.svg';
+    var d=adDest({dest:shop.headerDest,destValue:shop.headerDestValue,link:shop.headerLink});
+    var attrs=d?' data-ad-dest="'+esc(d.type)+'" data-ad-value="'+esc(d.value)+'" role="button" tabindex="0" aria-label="'+esc(d.label)+'"':'';
+    box.innerHTML='<div class="home-header'+(d?' adbanner-link':'')+'"'+attrs+'>'
+      +'<img src="'+esc(img)+'" alt="محلات وليد وكريم — استانلس ودهب صيني" decoding="async">'
+      +'</div>';
+  }
+  function renderHomeExtras(){ renderHeader(); renderAds(); }
 
 
 

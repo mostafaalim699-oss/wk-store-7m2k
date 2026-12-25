@@ -66,9 +66,11 @@
       var fresh=(d.products||[]).map(function(p){return {id:p.id,n:p.n,c:p.c,p:p.p,w:p.w==null?null:p.w,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s,post:p.post||null,material:p.material||p.m||'',size:p.size||p.sz||'',color:p.color||p.col||'',was:p.was==null?null:p.was}});
       var freshOffers=(d.shop&&d.shop.offers)||[];
       var freshAds=(d.shop&&d.shop.ads)||[];
+      var localHeader={headerImg:(st.data.shop||{}).headerImg,headerDest:(st.data.shop||{}).headerDest,headerDestValue:(st.data.shop||{}).headerDestValue,headerLink:(st.data.shop||{}).headerLink};
       if(JSON.stringify(fresh)+'|'+JSON.stringify(freshOffers)+'|'+JSON.stringify(freshAds)!==cur){
         st.data.products=fresh; st.data.cats=d.cats||st.data.cats; if(d.shop){ st.data.shop=Object.assign({},st.data.shop,d.shop); } st.data.hidden=d.hidden||[];
         st.data.shop=st.data.shop||{}; st.data.shop.offers=freshOffers; st.data.shop.ads=freshAds;
+        ['headerImg','headerDest','headerDestValue','headerLink'].forEach(function(k){ if(st.data.shop[k]===undefined && localHeader[k]!==undefined) st.data.shop[k]=localHeader[k]; });
         renderAll();
       }
     }).catch(function(){});
@@ -102,7 +104,7 @@
   }
 
   /* ---------- render ---------- */
-  function renderAll(){ renderStats(); renderList(); renderCats(); renderOffers(); renderAds(); renderSettings(); }
+  function renderAll(){ renderStats(); renderList(); renderCats(); renderOffers(); renderHeaderAdmin(); renderAds(); renderSettings(); }
   function renderList(){
     var q=normAdm(st.q);
     var list=st.data.products.filter(function(p){
@@ -263,6 +265,72 @@
   function adDestLabel(a){
     var d=adDestOf(a);
     return d.dest==='offers'?'الزر يفتح: صفحة العروض':d.dest==='cat'?('الزر يفتح: قسم '+d.value):d.dest==='search'?('الزر يفتح: تشكيلة '+d.value):d.dest==='url'?('الزر يفتح: '+d.value):'بدون زر';
+  }
+  /* ---------- صورة الهيدر الكبيرة فوق البنرات ----------
+     shop.headerImg اختيار صاحب المحل وله الأولوية؛ فاضي = الصورة
+     الافتراضية img/header-home.svg. الربط اختياري بنفس وجهات البنرات. */
+  function headerShop(){ st.data.shop=st.data.shop||{}; return st.data.shop; }
+  function renderHeaderAdmin(){
+    var prev=$('#headerPreview'); if(!prev||!st.data) return;
+    var shop=headerShop();
+    var img=String(shop.headerImg||'').trim();
+    var isDefault=!/^(https?:\/\/|data:image\/|img\/)/i.test(img);
+    if(isDefault) img='img/header-home.svg';
+    prev.innerHTML='<img src="'+esc(img)+'" alt="" style="width:100%;height:auto;display:block">'
+      +'<div style="padding:8px 12px;color:#F3D98B;font-size:13px">'+(isDefault?'دي الصورة الافتراضية المستلهمة من اللوجو':'دي صورتك المختارة — ليها الأولوية على الافتراضية')+'</div>';
+    var urlEl=$('#headerImgUrl'); if(urlEl && document.activeElement!==urlEl) urlEl.value=/^https?:/.test(shop.headerImg||'')?shop.headerImg:'';
+    var cur=adDestOf({dest:shop.headerDest,destValue:shop.headerDestValue,link:shop.headerLink});
+    var destEl=$('#headerDest'); if(destEl) destEl.value=cur.dest||'none';
+    var catEl=$('#headerDestCat');
+    if(catEl) catEl.innerHTML=(st.data.cats||[]).map(function(c){return '<option value="'+esc(c)+'"'+(cur.dest==='cat'&&cur.value===c?' selected':'')+'>'+esc(c)+'</option>'}).join('');
+    var sEl=$('#headerDestSearch'); if(sEl && document.activeElement!==sEl) sEl.value=cur.dest==='search'?cur.value:'';
+    var uEl=$('#headerDestUrl'); if(uEl && document.activeElement!==uEl) uEl.value=cur.dest==='url'?cur.value:'';
+    headerDestState();
+  }
+  function headerDestState(){
+    var destEl=$('#headerDest'); if(!destEl) return;
+    var d=destEl.value;
+    var cw=$('#headerDestCatWrap'), sw=$('#headerDestSearchWrap'), uw=$('#headerDestUrlWrap');
+    if(cw) cw.hidden=d!=='cat';
+    if(sw) sw.hidden=d!=='search';
+    if(uw) uw.hidden=d!=='url';
+  }
+  function wireHeaderAdmin(){
+    var fileEl=$('#headerFile'); if(!fileEl||fileEl._wired) return; fileEl._wired=true;
+    var destEl=$('#headerDest'); if(destEl) destEl.addEventListener('change',headerDestState);
+    fileEl.onchange=function(e){
+      var f=(e.target.files||[])[0]; if(!f) return;
+      toast('جاري تجهيز صورة الهيدر…');
+      compress(f,1600).then(function(o){
+        function done(src){ headerShop().headerImg=src; persist(); renderHeaderAdmin(); toast('صورة الهيدر اتجهزت ✓ — اضغط نشر عشان تظهر في الرئيسية'); }
+        if(ghToken()){
+          var fn='img/header_'+Date.now()+'.jpg';
+          ghPut(fn,o.b64,'صورة هيدر '+fn,null).then(function(r){ done(r&&r.ok?fn:o.dataUrl); }).catch(function(){ done(o.dataUrl); });
+        } else done(o.dataUrl);
+      });
+    };
+    var saveEl=$('#headerSave');
+    if(saveEl) saveEl.onclick=function(){
+      var shop=headerShop();
+      var url=($('#headerImgUrl')?$('#headerImgUrl').value:'').trim();
+      if(url){
+        if(!/^https?:\/\//i.test(url)){ toast('رابط الصورة لازم يبدأ بـ https://'); return; }
+        shop.headerImg=url;
+      }
+      var d=destEl?destEl.value:'none';
+      var val=d==='cat'?($('#headerDestCat')?$('#headerDestCat').value:''):d==='search'?($('#headerDestSearch')?$('#headerDestSearch').value.trim():''):d==='url'?($('#headerDestUrl')?$('#headerDestUrl').value.trim():''):'';
+      if(d==='search'&&!val){ toast('اكتب كلمة البحث أو التشكيلة'); return; }
+      if(d==='url'&&!/^https?:\/\//i.test(val)){ toast('الرابط الخارجي لازم يبدأ بـ https://'); return; }
+      shop.headerDest=d; shop.headerDestValue=val;
+      shop.headerLink=d==='offers'?'#offers':d==='cat'?('#cat='+encodeURIComponent(val)):d==='search'?('#search='+encodeURIComponent(val)):d==='url'?val:'';
+      persist(); renderHeaderAdmin(); toast('اتحفظ ✓ — اضغط نشر عشان يظهر في الرئيسية');
+    };
+    var resetEl=$('#headerReset');
+    if(resetEl) resetEl.onclick=function(){
+      if(!confirm('ترجع لصورة الهيدر الافتراضية؟')) return;
+      var shop=headerShop(); shop.headerImg=''; shop.headerDest='none'; shop.headerDestValue=''; shop.headerLink='';
+      persist(); renderHeaderAdmin(); toast('رجعت للافتراضي ✓ — اضغط نشر');
+    };
   }
   function adsArr(){ st.data.shop=st.data.shop||{}; st.data.shop.ads=st.data.shop.ads||[]; return st.data.shop.ads; }
   function renderAds(){
@@ -451,12 +519,12 @@
     if(dups.length) msgs.push('في منتج مشابه موجود: '+dups.map(function(x){return '«'+x.n+'»'}).join('، ')+' — اتأكد إنه مش تكرار قبل الحفظ.');
     warn.innerHTML=msgs.length?msgs.map(function(m){return '• '+esc(m)}).join('<br>'):'✓ المنتج جاهز من ناحية الصورة والسعر والبيانات الأساسية.';
   }
-  function compress(file){
+  function compress(file,maxPx){
     return new Promise(function(res){
       var img=new Image(), fr=new FileReader();
       fr.onload=function(){ img.src=fr.result };
       img.onload=function(){
-        var m=Math.max(img.width,img.height), sc=Math.min(1,900/m);
+        var m=Math.max(img.width,img.height), sc=Math.min(1,(maxPx||900)/m);
         var c=document.createElement('canvas'); c.width=img.width*sc; c.height=img.height*sc;
         c.getContext('2d').drawImage(img,0,0,c.width,c.height);
         res({dataUrl:c.toDataURL('image/jpeg',0.78), b64:c.toDataURL('image/jpeg',0.78).split(',')[1]});
@@ -601,6 +669,7 @@
   function wireAll(){
   var _np=document.getElementById('newOffer'); if(_np) _np.onclick=newOffer;
   var _na=document.getElementById('newAd'); if(_na) _na.onclick=newAd;
+  wireHeaderAdmin();
   $('#newProd').onclick=function(){ st.editing={id:null,n:'',c:(st.data.cats||['حلق'])[0],w:null,p:null,ph:[],d:'',s:1,material:'',size:'',color:'',was:null}; paintEditor(); };
   $('#admSearch').addEventListener('input',function(e){ st.q=e.target.value; if(!st.editing) renderList(); });
   var acf=$('#admCatFilter'); if(acf) acf.addEventListener('change',function(){ st.catFilter=acf.value; if(!st.editing) renderList(); });
