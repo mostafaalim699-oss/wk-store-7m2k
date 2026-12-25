@@ -467,7 +467,22 @@
     hf.innerHTML=feat.map(cardHtml).join('');
   }
 
-  function render(){ renderBanner(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); renderCats(); paintNav(); }
+
+  function renderHeroPhoto(){
+    var el=$('#heroPhoto'); if(!el||!state.data) return;
+    var shop=state.data.shop||{};
+    var src=String(shop.heroImg||'').trim();
+    if(!src){
+      var off=liveOffer();
+      var pool=state.data.products.filter(function(p){ return hasPhoto(p)&&p.s!==0; });
+      var disc=pool.filter(function(p){ var e=effPrice(p,off); return e.was&&e.now&&e.was>e.now; });
+      var pick=(disc[0]||pool[0]);
+      src=pick?pick.ph[0]:'logo.png?v=2';
+    }
+    if(el.getAttribute('src')!==src) el.src=src;
+  }
+
+  function render(){ renderBanner(); renderHeroPhoto(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); renderCats(); paintNav(); }
 
   /* ---------- product ---------- */
   function openProduct(id, direct){
