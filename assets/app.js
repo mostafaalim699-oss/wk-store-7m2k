@@ -56,10 +56,12 @@
   function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on')},2200); }
   var WK_BASE='https://waleed-kareem.vercel.app/';
   function productUrl(id){ return WK_BASE+'?p='+encodeURIComponent(id); }
+  /* لينك المشاركة: صفحة ثابتة فيها وسوم OG بتظهر كارت نضيف على واتساب */
+  function shareUrl(id){ return WK_BASE.replace(/\/$/,'')+'/p/'+encodeURIComponent(id)+'.html'; }
   function cleanProductUrl(){ try{ var u=new URL(location.href); if(u.searchParams.has('p')||/^#p=/.test(u.hash)){ u.searchParams.delete('p'); if(/^#p=/.test(u.hash)) u.hash=''; history.replaceState(history.state,'',u.toString()); } }catch(e){} }
   function shareProduct(){
     var p=state.cur; if(!p) return;
-    var url=productUrl(p.id);
+    var url=shareUrl(p.id);
     var data={title:p.n+' | '+(S.name||''), text:p.n+(p.p!=null?' — '+money(effPrice(p,liveOffer()).now):''), url:url};
     if(navigator.share){ navigator.share(data).catch(function(){}); return; }
     if(navigator.clipboard && navigator.clipboard.writeText){
@@ -1073,7 +1075,7 @@
     items.forEach(function(i){
       var ee=effPrice(i.p, liveOffer());
       L.push('• '+i.p.n+' × '+i.q+' — '+(ee.now!=null? money(ee.now*i.q) + (ee.was!=null? ' (قبل الخصم '+money(ee.was*i.q)+')' : '') : 'السعر على واتساب'));
-      L.push('  '+productUrl(i.p.id));
+      L.push('  '+shareUrl(i.p.id));
     });
     L.push('----------------------');
     L.push('إجمالي المنتجات: '+money(cartTotal()));
@@ -1147,7 +1149,7 @@
     var p = state.cur; if(!p) return;
     var L = ['استفسار/طلب من متجر '+(S.name||''),'----------------------',
       '• '+p.n+' × '+state.qty+' — '+(function(){var e=effPrice(p,liveOffer()); return e.now!=null? money(e.now*state.qty):'السعر على واتساب';})(),
-      productUrl(p.id),
+      shareUrl(p.id),
       '----------------------','عايز أطلب القطعة دي'];
     window.open('https://wa.me/'+(S.wa||'')+'?text='+encodeURIComponent(L.join('\n')),'_blank');
   }
