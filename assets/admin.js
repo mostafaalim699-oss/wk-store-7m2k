@@ -251,6 +251,19 @@
   }
 
   /* ---------- إعلانات الرئيسية (بنرات يضيفها صاحب المحل) ---------- */
+  function adDestOf(a){
+    if(a.dest) return {dest:a.dest,value:a.destValue||''};
+    var l=String(a.link||'').trim();
+    if(l==='#offers'||l==='#cat=__offer__') return {dest:'offers',value:''};
+    if(/^#cat=/.test(l)) return {dest:'cat',value:decodeURIComponent(l.slice(5))};
+    if(/^#search=/.test(l)) return {dest:'search',value:decodeURIComponent(l.slice(8))};
+    if(/^https?:\/\//i.test(l)) return {dest:'url',value:l};
+    return {dest:'none',value:''};
+  }
+  function adDestLabel(a){
+    var d=adDestOf(a);
+    return d.dest==='offers'?'الزر يفتح: صفحة العروض':d.dest==='cat'?('الزر يفتح: قسم '+d.value):d.dest==='search'?('الزر يفتح: تشكيلة '+d.value):d.dest==='url'?('الزر يفتح: '+d.value):'بدون زر';
+  }
   function adsArr(){ st.data.shop=st.data.shop||{}; st.data.shop.ads=st.data.shop.ads||[]; return st.data.shop.ads; }
   function renderAds(){
     var el=$('#adlist'); if(!el||!st.data) return;
@@ -259,7 +272,7 @@
       var img=a.img?'<img src="'+esc(a.img)+'" alt="">':'<img class="mk" src="logo.png" alt="">';
       return '<div class="arow" data-adid="'+esc(a.id)+'">'+img
         +'<div class="t"><b>'+esc(a.title||'إعلان بدون عنوان')+' '+(a.on===0?'<span class="pill">متوقف</span>':'<span class="badge2">ظاهر في الرئيسية</span>')+'</b>'
-        +'<span>'+esc(a.text||'')+(a.btn?(' • زر: '+esc(a.btn)):'')+(a.link?(' • '+esc(a.link)):'')+'</span></div>'
+        +'<span>'+esc(a.text||'')+(a.btn?(' • زر: '+esc(a.btn)):'')+' • '+esc(adDestLabel(a))+'</span></div>'
         +'<div class="catbtns">'
         +(i>0?'<button data-adup="'+esc(a.id)+'" aria-label="تقديم الإعلان">↑</button>':'')
         +(i<list.length-1?'<button data-addown="'+esc(a.id)+'" aria-label="تأخير الإعلان">↓</button>':'')
@@ -268,10 +281,12 @@
         +'</div></div>';
     }).join(''):'<div class="empty">لسه ما ضفتش إعلانات. اضغط «+ إعلان جديد» وضيف أول بنر للرئيسية.</div>';
   }
-  function newAd(){ st.editingAd={id:'ad'+Date.now().toString(36),img:'',title:'',text:'',btn:'',link:'',on:1}; paintAd(); }
+  function newAd(){ st.editingAd={id:'ad'+Date.now().toString(36),img:'',title:'',text:'',btn:'',link:'#offers',dest:'offers',destValue:'',on:1}; paintAd(); }
   function editAd(id){ var a=adsArr().filter(function(x){return x.id===id})[0]; if(!a) return; st.editingAd=JSON.parse(JSON.stringify(a)); paintAd(); }
   function paintAd(){
     var a=st.editingAd, el=$('#adlist'); if(!a||!el) return;
+    var curDest=adDestOf(a);
+    var catOpts=(st.data.cats||[]).map(function(c){return '<option value="'+esc(c)+'"'+(curDest.dest==='cat'&&curDest.value===c?' selected':'')+'>'+esc(c)+'</option>'}).join('');
     el.innerHTML=
       '<div class="form"><h3>'+(a.title?'تعديل إعلان':'إعلان جديد للرئيسية')+'</h3>'
       +'<div class="f"><label>معاينة البنر (بالعرض الكامل زي ما هيظهر في الرئيسية)</label><div id="adPreview" style="border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0B1119;color:#F5EFE0"></div></div>'
@@ -279,22 +294,42 @@
       +'<p class="hint">البنر بيظهر بالعرض الكامل، فاختار صورة عريضة (أفقية) عشان تبان بأحلى شكل من غير قص.</p><input id="adImgUrl" placeholder="أو حط رابط صورة https://…" dir="ltr" style="margin-top:8px" value="'+esc(/^https?:/.test(a.img||'')?a.img:'')+'"></div>'
       +'<div class="f"><label>العنوان</label><input id="adTitle" value="'+esc(a.title||'')+'" placeholder="مثال: تشكيلة جديدة وصلت"></div>'
       +'<div class="f"><label>النص (اختياري)</label><textarea id="adText" rows="2" placeholder="جملة قصيرة تحت العنوان">'+esc(a.text||'')+'</textarea></div>'
-      +'<div class="f"><label>نص الزر (اختياري)</label><input id="adBtn" value="'+esc(a.btn||'')+'" placeholder="مثال: شوفي التشكيلة"></div>'
-      +'<div class="f"><label>رابط الزر (اختياري)</label><input id="adLink" dir="ltr" value="'+esc(a.link||'')+'" placeholder="https://… أو #cats للأقسام">'
-      +'<p class="hint">اكتب #cats عشان الزر يفتح الأقسام، أو حط لينك واتساب/صفحة. سيبه فاضي لو البنر للعرض بس.</p></div>'
+      +'<div class="f"><label>الزر والبنر يدخّلوا العميلة على إيه؟</label><select id="adDest">'
+      +'<option value="offers"'+(curDest.dest==='offers'?' selected':'')+'>صفحة العروض (كل اللي عليه خصم)</option>'
+      +'<option value="cat"'+(curDest.dest==='cat'?' selected':'')+'>قسم معين من أقسام المتجر</option>'
+      +'<option value="search"'+(curDest.dest==='search'?' selected':'')+'>بحث / تشكيلة بكلمة (زي فرزاتشي)</option>'
+      +'<option value="url"'+(curDest.dest==='url'?' selected':'')+'>رابط خارجي (واتساب / صفحة)</option>'
+      +'<option value="none"'+(curDest.dest==='none'?' selected':'')+'>بدون زر (بنر للعرض بس)</option></select>'
+      +'<p class="hint">مثال: بنر «خصم 10%» اختار «صفحة العروض» فيظهر زر يدخّلها على العروض على طول، والضغط على البنر نفسه كمان بيودّي لنفس المكان.</p></div>'
+      +'<div class="f" id="adDestCatWrap"><label>اختار القسم</label><select id="adDestCat">'+catOpts+'</select></div>'
+      +'<div class="f" id="adDestSearchWrap"><label>كلمة البحث / التشكيلة</label><input id="adDestSearch" value="'+esc(curDest.dest==='search'?curDest.value:'')+'" placeholder="مثال: فرزاتشي"></div>'
+      +'<div class="f" id="adDestUrlWrap"><label>الرابط الخارجي</label><input id="adDestUrl" dir="ltr" value="'+esc(curDest.dest==='url'?curDest.value:'')+'" placeholder="https://…"></div>'
+      +'<div class="f" id="adBtnWrap"><label>نص الزر (سيبه فاضي وهيتكتب تلقائيًا)</label><input id="adBtn" value="'+esc(a.btn||'')+'" placeholder="مثال: شوفي العروض"></div>'
       +'<div class="f"><label>الحالة</label><select id="adOn"><option value="1"'+(a.on!==0?' selected':'')+'>ظاهر في الرئيسية</option><option value="0"'+(a.on===0?' selected':'')+'>متوقف</option></select></div>'
       +'<div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary" id="adSave" style="flex:1">حفظ الإعلان</button><button class="btn ghost" id="adCancel" style="flex:0 0 auto;padding:14px 16px">إلغاء</button>'
       +'<button class="btn ghost" id="adDel" style="flex:0 0 auto;padding:14px 16px;color:#b3261e">حذف</button></div></div>';
+    function destState(){
+      var d=$('#adDest').value;
+      $('#adDestCatWrap').hidden=d!=='cat';
+      $('#adDestSearchWrap').hidden=d!=='search';
+      $('#adDestUrlWrap').hidden=d!=='url';
+      $('#adBtnWrap').hidden=d==='none';
+      var def=d==='offers'?'شوفي العروض':d==='cat'?('شوفي قسم '+$('#adDestCat').value):d==='search'?('شوفي تشكيلة '+($('#adDestSearch').value.trim()||'…')):'شوفي التفاصيل';
+      $('#adBtn').placeholder='مثال: '+def;
+      return {dest:d,def:def};
+    }
     function preview(){
+      var ds=destState();
       var img=($('#adImgUrl').value.trim()||a.img||'');
-      var t=$('#adTitle').value.trim(), x=$('#adText').value.trim(), b=$('#adBtn').value.trim();
+      var t=$('#adTitle').value.trim(), x=$('#adText').value.trim(), b=ds.dest==='none'?'':($('#adBtn').value.trim()||ds.def);
       $('#adPreview').innerHTML=(img?'<img src="'+esc(img)+'" alt="" style="width:100%;aspect-ratio:21/9;object-fit:cover;object-position:center;display:block">':'')
         +'<div style="padding:14px 16px">'+(t?'<b style="font-size:19px;color:#F3D98B">'+esc(t)+'</b>':'<b style="color:#F3D98B">عنوان الإعلان</b>')
         +(x?'<div style="margin-top:5px;color:#E8E0CD">'+esc(x)+'</div>':'')
         +(b?'<div style="margin-top:10px"><span style="background:linear-gradient(135deg,#F3D98B,#D4AF37);color:#0B1119;font-weight:900;border-radius:999px;padding:8px 16px;display:inline-block">'+esc(b)+'</span></div>':'')
         +'</div>';
     }
-    ['adTitle','adText','adBtn','adImgUrl'].forEach(function(id){ document.getElementById(id).addEventListener('input',preview); });
+    ['adTitle','adText','adBtn','adImgUrl','adDestSearch','adDestUrl'].forEach(function(id){ document.getElementById(id).addEventListener('input',preview); });
+    ['adDest','adDestCat'].forEach(function(id){ document.getElementById(id).addEventListener('change',preview); });
     preview();
     $('#adFile').onchange=function(e){
       var f=(e.target.files||[])[0]; if(!f) return;
@@ -319,10 +354,13 @@
       a.title=$('#adTitle').value.trim();
       a.text=$('#adText').value.trim();
       a.btn=$('#adBtn').value.trim();
-      a.link=$('#adLink').value.trim();
+      a.dest=$('#adDest').value;
+      a.destValue=a.dest==='cat'?$('#adDestCat').value:a.dest==='search'?$('#adDestSearch').value.trim():a.dest==='url'?$('#adDestUrl').value.trim():'';
+      a.link=a.dest==='offers'?'#offers':a.dest==='cat'?('#cat='+encodeURIComponent(a.destValue)):a.dest==='search'?('#search='+encodeURIComponent(a.destValue)):a.dest==='url'?a.destValue:'';
       a.on=+$('#adOn').value;
       if(!a.img&&!a.title&&!a.text){ toast('ضيف صورة أو عنوان على الأقل'); return; }
-      if(a.link&&!/^(https?:\/\/|#)/i.test(a.link)){ toast('رابط الزر لازم يبدأ بـ https:// أو #cats'); return; }
+      if(a.dest==='search'&&!a.destValue){ toast('اكتب كلمة البحث أو التشكيلة'); return; }
+      if(a.dest==='url'&&!/^https?:\/\//i.test(a.destValue)){ toast('الرابط الخارجي لازم يبدأ بـ https://'); return; }
       var list=adsArr(), i=-1;
       for(var k=0;k<list.length;k++) if(list[k].id===a.id) i=k;
       if(i>-1) list[i]=a; else list.push(a);

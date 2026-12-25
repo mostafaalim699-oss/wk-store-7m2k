@@ -204,6 +204,8 @@ body.store .hero-points span{background:rgba(255,255,255,.10);color:#F5EFE0;bord
 .adbanner-body h3{margin:0 0 6px;font-size:21px;color:#F3D98B}
 .adbanner-body p{margin:0;color:#E8E0CD;line-height:1.7}
 .adbanner-btn{margin-top:12px}
+.adbanner-link{cursor:pointer}
+.adbanner-link:focus-visible{outline:3px solid #D4AF37;outline-offset:3px}
 .home-ads-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 18px;border-radius:24px;background:linear-gradient(180deg,#fff,#FFF8E8);border:1px dashed rgba(184,134,11,.45);color:#16202B}
 .home-ads-empty b{font-size:18px}
 .home-ads-empty span{color:#7A6A4F;line-height:1.7}
