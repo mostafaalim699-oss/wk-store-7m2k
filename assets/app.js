@@ -508,8 +508,8 @@
     /* الرئيسية إعلانات بس: مفيش بحث منتجات ولا شبكة منتجات فيها.
        الأقسام = صفحة المنتجات: شريط بطاقات سحب بالعرض وكل المنتجات تحته. */
     /* الرئيسية بقت: هيرو + بانر العروض + المنتجات */
-    ['#searchBox','#suggestBox','#chips','.toolbar','#resultMeta','#grid','#loadMore'].forEach(function(sel){
-      var el=$(sel); if(el) el.classList.toggle('viewhide', false);
+    ['#searchBox','#suggestBox','#chips','#catsHost','.toolbar','#resultMeta','#grid','#loadMore'].forEach(function(sel){
+      var el=$(sel); if(el) el.classList.toggle('viewhide', inHome);
     });
     var rs=$('#recentSec'); if(rs) rs.classList.toggle('viewhide', inHome||inCats);
     var cv=$('#catsView'); if(cv) cv.hidden=!inCats;
