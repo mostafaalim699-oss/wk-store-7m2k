@@ -32,7 +32,7 @@
   function effPrice(p, off){
     if(p.p!=null && p.was!=null && +p.was>p.p && (!off || !off.pct || !inOffer(p,off))) return {now:p.p, was:+p.was};
     if(!off || !off.pct || p.p==null || !inOffer(p,off)) return {now:p.p, was:null};
-    var n=Math.round(p.p*(100-off.pct)/100);
+    var n=Math.floor(p.p*(100-off.pct)/100);
     if(n>=p.p) return {now:p.p, was:null};
     return {now:n, was:p.p};
   }
@@ -44,12 +44,12 @@
     if(off && off.pct && inOffer(p,off)) return Math.round(off.pct);
     return Math.round((e.was-e.now)*100/e.was);
   }
-  function priceHtml(p, off){
+  function priceHtml(p, off, withDisc){
     var e=effPrice(p,off);
     if(e.now==null) return '<span class="ask">اسأل عن السعر</span>';
     if(e.was==null) return money(e.now)+' <small>قطاعي</small>';
     var pct=discPct(p,off);
-    return '<s class="was">'+money(e.was)+'</s> '+money(e.now)+' <small>عرض</small>'+(pct>0?' <span class="disc">خصم '+pct+'%</span>':'');
+    return '<s class="was">'+money(e.was)+'</s> '+money(e.now)+' <small>عرض</small>'+((withDisc&&pct>0)?' <span class="disc">خصم '+pct+'%</span>':'');
   }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on')},2200); }
@@ -758,7 +758,7 @@
       + ((p.ph||[]).length>1?'<button class="galnav prev" id="galPrev" aria-label="الصورة السابقة">‹</button><button class="galnav next" id="galNext" aria-label="الصورة التالية">›</button><span class="galcount" id="galCount">1 / '+p.ph.length+'</span>':'')
       + dots+'</div>'
       + '<div class="pinfo"><h2>'+esc(p.n)+'</h2><div class="cat">'+esc(p.c)+'</div>'
-      + '<div class="price">'+(p.p!=null? priceHtml(p, liveOffer()) : 'اسأل عن السعر')+'</div>'
+      + '<div class="price">'+(p.p!=null? priceHtml(p, liveOffer(), true) : 'اسأل عن السعر')+'</div>'
       + '<p class="pdesc">'+esc(descOf(p))+'</p>'
       + (p.d?'<div class="desc">'+esc(p.d)+'</div>':'')
       + specsHtml
