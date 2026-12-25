@@ -164,10 +164,11 @@ body.store .home-intro-card{
 body.store .home-header{border-bottom:0}
 
 /* ===== شريط صفحة المنتج: أصغر وأرشق ===== */
-#prodSheet .pbar{padding:7px 10px calc(7px + env(safe-area-inset-bottom));gap:6px}
-#prodSheet .pbar .btn{padding:9px 10px;font-size:12.5px;border-radius:11px;font-weight:800;min-height:0;line-height:1.15}
-#prodSheet .pbar .btn.gold{flex:1.4;font-size:13px}
-#prodSheet .pbar .btn.share{flex:0 0 auto;padding-inline:9px;font-size:11.5px}
+#prodSheet .pbar{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:7px;align-items:stretch}
+#prodSheet .pbar .btn{padding:12px 10px;font-size:13px;border-radius:13px;font-weight:800;min-height:48px;line-height:1.15}
+#prodSheet .pbar .btn.gold{flex:1.7;font-size:15px;font-weight:900}
+#prodSheet .pbar .btn.ghost{flex:1;font-size:12px}
+#prodSheet .pbar .btn.share{flex:0 0 auto;padding-inline:11px;font-size:14px;font-weight:800}
 #prodSheet .sc{padding-bottom:14px}
 
 /* اقتراحات صفحة المنتج: صفّين بصور أوضح */
