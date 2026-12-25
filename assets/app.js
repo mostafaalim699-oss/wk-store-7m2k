@@ -418,7 +418,8 @@
   function renderBanner(){
     var el=document.getElementById('offerBanner'); if(!el) return;
     var off=liveOffer();
-    if(!off){ obStop(); el.hidden=true; el.innerHTML=''; return; }
+    /* البانر بقى HTML ثابت: لو البيانات لسه ماوصلتش نسيب النص الثابت ظاهر بدل ما نخفيه ونعمل قفزة */
+    if(!off){ if(!state.data) return; obStop(); el.hidden=true; el.innerHTML=''; return; }
     var imgs=[]; /* بانر نصي: صور العروض القديمة فيها وعد زيادة عن العرض الحقيقي */
     var scopeCats=(off.cats||[]).filter(Boolean);
     var allCats=(state.data&&state.data.cats)||[];
