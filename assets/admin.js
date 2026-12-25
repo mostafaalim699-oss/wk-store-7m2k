@@ -155,9 +155,6 @@
     $('#setDeliveryNote').value = st.data.shop.deliveryNote || 'رسوم التوصيل على حسب المكان وبالاتفاق، وتُؤكد على واتساب قبل تأكيد الطلب';
     $('#setName').value = st.data.shop.name || S.name || '';
     $('#setAddr').value = st.data.shop.addr || S.addr || '';
-    var hi=st.data.shop.heroImg||'';
-    var hp=$('#heroPreview'); if(hp) hp.src=hi||'img/hero-home.svg';
-    var hs=$('#setHeroImg'); if(hs) hs.value=/^https?:/.test(hi)?hi:'';
   }
 
 
@@ -583,8 +580,6 @@
     st.data.shop.deliveryNote=$('#setDeliveryNote').value.trim();
     st.data.shop.name=$('#setName').value.trim();
     st.data.shop.addr=$('#setAddr').value.trim();
-    var heroUrl=$('#setHeroImg').value.trim();
-    if(heroUrl) st.data.shop.heroImg=heroUrl;
     st.data.shop.social = {
       facebook: $('#setFb').value.trim(),
       tiktok: $('#setTt').value.trim(),
@@ -595,20 +590,6 @@
     persist(); toast('اتحفظ ✓');
   };
 
-  var heroFile=document.getElementById('heroFile');
-  if(heroFile) heroFile.onchange=function(e){
-    var f=(e.target.files||[])[0]; if(!f) return;
-    toast('جاري تجهيز صورة الرئيسية…');
-    compress(f).then(function(o){
-      function done(src){ st.data.shop=st.data.shop||{}; st.data.shop.heroImg=src; persist(); renderSettings(); toast('اتجهزت ✓ اضغط حفظ الإعدادات وبعدين نشر'); }
-      if(ghToken()){
-        var fn='img/hero_'+Date.now()+'.jpg';
-        ghPut(fn,o.b64,'صورة رئيسية '+fn,null).then(function(r){ done(r&&r.ok?fn:o.dataUrl); }).catch(function(){ done(o.dataUrl); });
-      } else done(o.dataUrl);
-    });
-  };
-  var heroRemove=document.getElementById('heroRemove');
-  if(heroRemove) heroRemove.onclick=function(){ st.data.shop=st.data.shop||{}; st.data.shop.heroImg=''; persist(); renderSettings(); toast('رجعت للصورة الشيك الافتراضية — احفظ وانشر'); };
   $('#publish').onclick=publish; $('#publish2').onclick=publish;
   $('#exportBtn').onclick=exportData;
   $('#importFile').onchange=function(e){
