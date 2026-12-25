@@ -731,14 +731,19 @@
   function renderBest(){
     var wrap=$('#bestSec'), row=$('#bestRow');
     if(!wrap||!row||!S.cloud||!state.data) return;
-    if(window.__wkBest) { paintBest(window.__wkBest); return; }
+    var c=window.__wkBest;
+    if(c && (Date.now()-c.t) < 60000){ paintBest(c.list, c.n); return; }
     fetch(S.cloud+(S.cloud.indexOf('?')>-1?'&':'?')+'action=best',{cache:'no-store'})
       .then(function(r){ return r.json(); })
-      .then(function(j){ if(j&&j.ok&&j.best){ window.__wkBest=j.best; paintBest(j.best); } })
+      .then(function(j){
+        if(!j||!j.ok||!j.best) return;
+        window.__wkBest={t:Date.now(),list:j.best,n:j.n};
+        paintBest(j.best, j.n);
+      })
       .catch(function(){});
   }
-  function paintBest(list){
-    var row=$('#bestRow'), wrap=$('#bestSec');
+  function paintBest(list,n){
+    var row=$('#bestRow'), wrap=$('#bestSec'), head=$('#bestHead');
     if(!row||!wrap||!state.data) return;
     var prods=state.data.products, out=[];
     (list||[]).forEach(function(b){
@@ -746,9 +751,11 @@
       if(p && out.indexOf(p)<0) out.push(p);
     });
     if(!out.length){ wrap.hidden=true; return; }
+    if(head) head.textContent = (n!=null && n>0) ? ('من '+n+(n===1?' أوردر':' أوردر')) : '';
     row.innerHTML = out.slice(0,10).map(function(p){
-      var ph=(p.ph&&p.ph[0])?'<img src="'+esc(p.ph[0])+'" alt="" loading="lazy">':'<img class="mk" src="logo.png" alt="">';
-      return '<div class="rcard" data-id="'+esc(p.id)+'">'+ph+'<b>'+esc(p.n)+'</b></div>';
+      var img=(p.ph&&p.ph[0])?'<img loading="lazy" decoding="async" src="'+esc(p.ph[0])+'" alt="'+esc(p.n)+'">':'<img class="mk" src="logo.png" alt="">';
+      var pr = (p.p!=null) ? money(effPrice(p,liveOffer()).now) : 'اسأل عن السعر';
+      return '<button class="recent-card" type="button" data-recent="'+esc(p.id)+'">'+img+'<span>'+esc(p.n)+'</span><b>'+pr+'</b></button>';
     }).join('');
     wrap.hidden=false;
   }
