@@ -196,3 +196,13 @@ body.store .hero-points span{background:rgba(255,255,255,.10);color:#F5EFE0;bord
 .hero-photo>img:first-child{width:100%;height:100%;object-fit:cover;display:block}
 .hero-logo-badge{position:absolute;bottom:10px;inset-inline-start:10px;width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(243,217,139,.9);box-shadow:0 8px 20px rgba(0,0,0,.35)}
 @media(max-width:560px){.hero-photo{width:118px;height:150px;border-radius:18px}.hero-logo-badge{width:40px;height:40px}}
+
+
+/* صورة الرئيسية الشيك الافتراضية */
+.hero-photo{width:min(360px,42vw);height:240px}
+.hero-photo>img:first-child{object-position:center}
+@media(max-width:560px){
+  body.store .hero{flex-direction:column;align-items:stretch}
+  .hero-photo{width:100%;height:168px;border-radius:20px}
+  .hero-logo-badge{width:44px;height:44px}
+}
