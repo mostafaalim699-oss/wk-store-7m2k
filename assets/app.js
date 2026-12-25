@@ -419,14 +419,14 @@
     var el=document.getElementById('offerBanner'); if(!el) return;
     var off=liveOffer();
     if(!off){ obStop(); el.hidden=true; el.innerHTML=''; return; }
-    var imgs=offerImgs(off);
+    var imgs=[]; /* بانر نصي: صور العروض القديمة فيها وعد زيادة عن العرض الحقيقي */
     var scopeCats=(off.cats||[]).filter(Boolean);
     var allCats=(state.data&&state.data.cats)||[];
     var scopeTxt = (scopeCats.length && allCats.length && scopeCats.length<allCats.length)
       ? 'خصم '+off.pct+'% على '+scopeCats.join('، ')+(scopeCats.length===1?' بس':'')
       : (off.pct? 'خصم '+off.pct+'% على كل الأقسام' : '');
-    var body=(scopeTxt?'<div class="obscope">'+esc(scopeTxt)+'</div>':'')
-      + '<div class="obfoot"><button class="obbtn" data-offer>شوف العروض</button></div>';
+    var body='<div class="obcopy">'+esc(off.copy||scopeTxt)+'</div>'
+      + '<div class="obfoot"><button class="obbtn" data-offer>شوفي العروض</button></div>';
     if(!imgs.length){ el.className='offer'; el.innerHTML=body; el.hidden=false; obStop(); return; }
     var slides=imgs.map(function(src,i){
       return '<div class="obslide" data-slide="'+i+'"><div class="obfit">'
@@ -660,7 +660,7 @@
       + '<p class="pdesc">'+esc(descOf(p))+'</p>'
       + (p.d?'<div class="desc">'+esc(p.d)+'</div>':'')
       + specsHtml
-      + '<div class="pdelivery">🚚 التوصيل مجانًا لو الأوردر عدّى '+money(freeOver())+'، وغير كده الرسوم على حسب المكان وبالاتفاق على واتساب. أو استلمي من زنقة الستات، المنشية.</div>'
+      + '<div class="pdelivery">🚚 التوصيل بيتفق على واتساب حسب المكان. أو استلمي من زنقة الستات، المنشية.</div>'
       + '<button class="favline'+(isFav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" aria-pressed="'+isFav(p.id)+'">'+(isFav(p.id)?'♥ في المفضلة':'♡ ضيفي للمفضلة')+'</button>'
       + '<div class="qty"><button id="qMinus" aria-label="نقص الكمية">−</button><span id="qNum">1</span><button id="qPlus" aria-label="زود الكمية">+</button></div>'
       + (function(){
@@ -761,12 +761,7 @@
       '<div class="sum"><div class="ln"><span>إجمالي المنتجات</span><span>'+money(total)+(hasAsk?' +':'')+'</span></div>'
       + (hasAsk?'<div class="ln" style="font-size:11.5px;color:#96733f">في قطع بسعرها بيتحدد على واتساب</div>':'')
       + (state.mode==='delivery'
-          ? (total>freeOver()
-              ? '<div class="shipfree">🎉 التوصيل مجانًا لأن أوردرك عدّى '+money(freeOver())+'</div>'
-                + '<div class="ln tot"><span>المطلوب</span><span>'+money(total)+'</span></div>'
-              : '<div class="shipprog"><div class="shipmsg">ضيفي منتجات بـ '+money(freeOver()+1-total)+' كمان ويبقى التوصيل مجانًا</div>'
-                + '<div class="shipbar"><i style="width:'+Math.min(100,Math.round(total*100/freeOver()))+'%"></i></div></div>'
-                + '<div class="ln ship"><span>رسوم التوصيل</span><span>'+esc(deliveryNote())+'</span></div>'
+          ? ('<div class="ln ship"><span>رسوم التوصيل</span><span>'+esc(deliveryNote())+'</span></div>'
                 + '<div class="ln tot"><span>المطلوب قبل التوصيل</span><span>'+money(total)+'</span></div>')
           : '<div class="ln tot"><span>المطلوب عند الاستلام من المحل</span><span>'+money(total)+'</span></div>')
       + '</div>'
@@ -813,7 +808,7 @@
     });
     L.push('----------------------');
     L.push('إجمالي المنتجات: '+money(cartTotal()));
-    if(state.mode==='delivery') L.push(cartTotal()>freeOver()?'التوصيل: مجانًا (الأوردر عدّى '+money(freeOver())+')':'رسوم التوصيل: على حسب المكان وبالاتفاق، وتُؤكد هنا قبل تأكيد الطلب');
+    if(state.mode==='delivery') L.push('التوصيل: بيتفق على واتساب حسب المكان، وتُؤكد هنا قبل تأكيد الطلب');
     L.push('الاستلام: '+(state.mode==='delivery'?'توصيل':'استلام من المحل'));
     L.push('الاسم: '+name.trim());
     L.push('الموبايل: '+phone.trim());
