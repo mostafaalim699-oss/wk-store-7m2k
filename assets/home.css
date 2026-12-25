@@ -270,3 +270,5 @@ body.store .home-intro-card{
 }
 body.store .home-intro-card:after{display:none}
 body.store .home-intro-card h2{font-size:clamp(20px,5.4vw,25px);line-height:1.42}
+body.store .home-intro-card{margin:12px 0 0}
+body.store .home-intro-cats{text-wrap:balance}
