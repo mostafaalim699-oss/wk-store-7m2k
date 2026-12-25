@@ -163,3 +163,18 @@ body.store .home-header{border-bottom:0}
 #prodSheet .pbar .btn.gold{flex:1.4;font-size:13px}
 #prodSheet .pbar .btn.share{flex:0 0 auto;padding-inline:9px;font-size:11.5px}
 #prodSheet .sc{padding-bottom:14px}
+
+/* اقتراحات صفحة المنتج: صفّين بصور أوضح */
+body.store .similar{margin-top:18px}
+body.store .similar h3{font-size:13.5px;font-weight:800;color:#8A5F08;margin:0 0 8px;letter-spacing:.2px}
+body.store .similar-row{gap:9px;padding-bottom:6px}
+body.store .similar-card{flex:0 0 43%;max-width:172px;border-radius:14px;padding:7px;gap:6px;background:#fff;border:1px solid #EFE7D6}
+body.store .similar-card img{border-radius:10px;aspect-ratio:1/1}
+body.store .similar-card span{font-size:11.5px;min-height:30px}
+body.store .similar-card b{font-size:12.5px}
+/* شريط الترتيب الصغير */
+.toolbar-mini{justify-content:flex-start;padding:0 0 4px}
+.toolbar-mini .tool{padding:5px 9px;font-size:11.5px;border-radius:10px}
+.toolbar-mini select{font-size:11.5px}
+/* منع تكرار عدّاد المنتجات في الرئيسية (العنوان فوق بيعرضه) */
+#hAllHead ~ #resultMeta{display:none}
