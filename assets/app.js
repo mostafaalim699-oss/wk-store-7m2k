@@ -41,7 +41,8 @@
   }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function toast(m){ var t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('on')},2200); }
-  function productUrl(id){ var u=new URL(location.href); u.searchParams.set('p',id); u.hash=''; return u.toString(); }
+  var WK_BASE='https://waleed-kareem.vercel.app/';
+  function productUrl(id){ return WK_BASE+'?p='+encodeURIComponent(id); }
   function cleanProductUrl(){ try{ var u=new URL(location.href); if(u.searchParams.has('p')||/^#p=/.test(u.hash)){ u.searchParams.delete('p'); if(/^#p=/.test(u.hash)) u.hash=''; history.replaceState(history.state,'',u.toString()); } }catch(e){} }
   function shareProduct(){
     var p=state.cur; if(!p) return;
@@ -314,7 +315,7 @@
         + (pct>0?'<span class="disc-badge">خصم '+pct+'%</span>':'')
         + (out?'<span class="stockout">خلص حاليًا</span>':'<span class="avail">متوفر</span>')
         + '<button class="favbtn'+(isFav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" aria-label="'+(isFav(p.id)?'إزالة من المفضلة':'إضافة للمفضلة')+'" aria-pressed="'+isFav(p.id)+'">♥</button></div>'
-        + '<div class="body"><div class="nm">'+esc(p.n)+'</div><div class="ct">'+esc(p.c)+(mat?' • '+esc(mat):'')+'</div>'
+        + '<div class="body"><div class="nm">'+esc(p.n)+'</div>'+'<div class="cdesc">'+esc(cardDesc(p))+'</div>'+'<div class="ct">'+esc(p.c)+(mat?' • '+esc(mat):'')+'</div>'
         + '<div class="row"><div class="pr">'+priceHtml(p, liveOffer())+'</div><button class="add" data-add="'+esc(p.id)+'" aria-label="أضيفي '+esc(p.n)+' للسلة"'+(out?' disabled title="خلص حاليًا"':'')+'>+</button></div>'
         + '</div></article>';
   }
@@ -610,6 +611,7 @@
   function render(){ renderBanner(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); paintNav(); }
 
   /* ---------- product ---------- */
+  function cardDesc(p){ var d=(p.d||'').trim(); if(d) return d; return 'قطعة من تشكيلة قسم '+p.c+'.'; }
   function descOf(p){
     var d=String(p.d||'').trim();
     if(d) return d;
