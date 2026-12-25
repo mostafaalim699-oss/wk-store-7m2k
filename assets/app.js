@@ -1,6 +1,6 @@
 (function(){
   var S = window.SHOP || {};
-  var state = { data:null, pricesReady:false, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery', cust:load('wk_cust_v1',null), coupon:null, sizes:load('wk_sizes_v1',{}), gov:load('wk_gov_v1','') || 'الإسكندرية', bundle:{} };
+  var state = { data:null, pricesReady:false, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery', cust:load('wk_cust_v1',null), coupon:null, sizes:load('wk_sizes_v1',{}), gov:load('wk_gov_v1','') || 'الإسكندرية', bundle:{}, pay:'cod' };
   var $ = function(s,r){ return (r||document).querySelector(s); };
   state.form = load('wk_form_v1',{});
   function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v||d; }catch(e){ return d; } }
@@ -27,6 +27,11 @@
     if(total>=th) return '<div class="freeship ok"><b>توصيلك مجاني ✓</b><span>أوردرك وصل '+money(th)+'</span></div>';
     var remain=th-total, pct=Math.max(4,Math.min(100,Math.round(total/th*100)));
     return '<div class="freeship"><div class="fsl">فاضل <b>'+money(remain)+'</b> وتوصيلك يبقى مجاني</div><div class="shipbar"><i style="width:'+pct+'%"></i></div></div>';
+  }
+  function vcashNum(){
+    var v=((state.data&&state.data.shop)||{}).vcash||'';
+    v=String(v).replace(/\D/g,'');
+    return /^01[0125]\d{8}$/.test(v) ? v : '';
   }
   function deliveryNote(){ var t=state.data&&state.data.shop&&state.data.shop.deliveryNote; return t?String(t):'رسوم التوصيل حسب المحافظة — وبتظهر في السلة قبل تأكيد الطلب'; }
   function effPrice(p, off){
@@ -988,6 +993,27 @@
     return '<div class="cprow"><input id="cCoupon" placeholder="كود الخصم (اختياري)" dir="ltr" autocomplete="off">'
       + '<button type="button" id="cpApply">تطبيق</button></div><div id="cpMsg"></div>';
   }
+  function vcashBlock(vc,pay){
+    var f=state.form||{};
+    return '<div class="vcbx">'
+      + '<div class="vcamt">حوّلي <b>'+money(pay)+'</b> على رقم فودافون كاش</div>'
+      + '<div class="vcnum"><b dir="ltr">'+esc(vc)+'</b><button type="button" id="vcCopy">نسخ الرقم</button></div>'
+      + '<p class="vchint">بعد التحويل اكتبي رقم المحفظة اللي حوّلتي منها ورقم العملية لو معاك — بنأكد التحويل وبعدها ننفّذ الطلب.</p>'
+      + '<label class="fld"><span>رقم المحفظة اللي حوّلتي منها</span><input id="cPayFrom" placeholder="01xxxxxxxxx" inputmode="tel" dir="ltr" style="text-align:right" value="'+esc(f.cPayFrom||'')+'"></label>'
+      + '<label class="fld"><span>رقم العملية (اختياري)</span><input id="cPayRef" placeholder="الرقم اللي ظهر في رسالة التحويل" dir="ltr" style="text-align:right" value="'+esc(f.cPayRef||'')+'"></label>'
+      + '</div>';
+  }
+  function payBox(pay){
+    var vc=vcashNum();
+    if(!vc) return '<div class="payline"><span>الدفع عند الاستلام</span><span>شحن مجاني فوق '+money(freeOver())+'</span></div>';
+    var onV = state.pay==='vcash';
+    return '<div class="paysel">'
+      + '<div class="payt">طريقة الدفع</div>'
+      + '<button type="button" class="payopt'+(!onV?' on':'')+'" data-pay="cod"><span class="prd"></span><span class="ptx"><b>الدفع عند الاستلام</b><i>تدفعي للمندوب لما الطلب يوصلك</i></span></button>'
+      + '<button type="button" class="payopt'+(onV?' on':'')+'" data-pay="vcash"><span class="prd"></span><span class="ptx"><b>فودافون كاش</b><i>تحوّلي المبلغ على المحفظة قبل التنفيذ</i></span></button>'
+      + (onV ? vcashBlock(vc,pay) : '')
+      + '</div>';
+  }
   function checkoutHtml(items,total,hasAsk){
     var disc = couponVal(), pay = Math.max(0,total-disc) + shipCost(total);
     var c = custOf();
@@ -1014,7 +1040,7 @@
       + '<label class="fld"><span>إيميل (اختياري — لمتابعة الأوردر)</span><input id="cEmail" type="email" dir="ltr" style="text-align:right" placeholder="name@mail.com" autocomplete="email"></label>'
       + '<label class="fld"><span>ملاحظات (اختياري)</span><textarea id="cNote" rows="2" placeholder="أي تفاصيل تحبي تضيفيها"></textarea></label>'
       + '</div>'
-      + '<div class="payline"><span>💵 الدفع عند الاستلام</span><span>شحن مجاني فوق '+money(freeOver())+'</span></div>'
+      + payBox(pay)
       + '<p class="reassure">هنكلمك على واتساب لتأكيد الطلب والتوصيل قبل التنفيذ.</p>'
       + '<div class="pbar"><button class="btn gold" id="sendOrder" style="flex:1">إتمام الطلب</button></div>';
   }
@@ -1043,7 +1069,7 @@
       }
     }catch(e){}
     /* نحفظ اللي المستخدمة كتبته قبل أي إعادة رسم، حتى لو الخانة مش موجودة دلوقتي (وضع الاستلام) */
-    ['cName','cPhone','cAddr','cNote','cEmail'].forEach(function(id){
+    ['cName','cPhone','cAddr','cNote','cEmail','cPayFrom','cPayRef'].forEach(function(id){
       var el=document.getElementById(id);
       if(el) state.form[id]=el.value;
       keep[id]=state.form[id]||'';
@@ -1074,10 +1100,20 @@
     var total = cartTotal();
     $('#checkoutArea').innerHTML = items.length ? checkoutHtml(items,total,hasAsk) : '';
     Object.keys(keep).forEach(function(id){ var el=document.getElementById(id); if(el) el.value=keep[id]; });
-    ['cName','cPhone','cAddr','cNote','cEmail'].forEach(function(id){
+    ['cName','cPhone','cAddr','cNote','cEmail','cPayFrom','cPayRef'].forEach(function(id){
       var el=document.getElementById(id);
       if(el) el.addEventListener('input', function(){ state.form[id]=el.value; save('wk_form_v1', state.form); });
     });
+    document.querySelectorAll('[data-pay]').forEach(function(b){
+      b.onclick = function(){ state.pay = b.dataset.pay; paintCart(); };
+    });
+    var vcp = $('#vcCopy');
+    if(vcp) vcp.onclick = function(){
+      var v = vcashNum(); if(!v) return;
+      var done=function(){ vcp.textContent='اتنسخ ✓'; setTimeout(function(){ vcp.textContent='نسخ الرقم'; },2000); };
+      if(navigator.clipboard){ navigator.clipboard.writeText(v).then(done).catch(function(){ toast('رقم المحفظة: '+v); }); }
+      else { toast('رقم المحفظة: '+v); }
+    };
     var send = $('#sendOrder');
     if(send) send.onclick = sendOrder;
     var ap = $('#cpApply'); if(ap) ap.onclick = applyCoupon;
@@ -1101,9 +1137,19 @@
     if(!/^01[0125]\d{8}$/.test(ph)){ toast('اكتبي رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 01'); var pe=$('#cPhone'); pe.setAttribute('aria-invalid','true'); pe.focus(); return; }
     phone=ph;
     if(state.mode==='delivery' && addr.trim().length<6){ toast('اكتبي العنوان بالتفصيل للتوصيل'); $('#cAddr').focus(); return; }
+    var payFrom='';
+    if(state.pay==='vcash' && vcashNum()){
+      var pfEl=$('#cPayFrom');
+      var pv=((pfEl&&pfEl.value)||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c);}).replace(/[^\d+]/g,'');
+      if(pv.indexOf('+20')===0) pv='0'+pv.slice(3);
+      else if(pv.indexOf('0020')===0) pv='0'+pv.slice(4);
+      else if(pv.indexOf('20')===0 && pv.length===12) pv='0'+pv.slice(2);
+      if(!/^01[0125]\d{8}$/.test(pv)){ toast('اكتبي رقم المحفظة اللي حوّلتي منها'); if(pfEl){ pfEl.setAttribute('aria-invalid','true'); pfEl.focus(); } return; }
+      payFrom=pv;
+    }
     var miss = items.filter(function(i){ return isRing(i.p) && !szOf(i.p.id); });
     if(miss.length){ toast('اختاري مقاس الخاتم: '+miss[0].p.n); var sel=document.querySelector('[data-szfor="'+miss[0].p.id+'"]'); if(sel){ sel.focus(); } return; }
-    submitOrder(items,name,phone,addr,note);
+    submitOrder(items,name,phone,addr,note,payFrom);
   }
   function sendOrderWhatsApp(items,name,phone,addr,note,go){
     var L = [];
@@ -1129,10 +1175,13 @@
   }
 
   /* ---------- أوردر داخلي: بيتسجل في المتجر وبيوصل إشعار لصاحب المحل ---------- */
-  function orderPayload(items,name,phone,addr,note){
+  function orderPayload(items,name,phone,addr,note,payFrom){
     return { cid:'c'+Date.now()+Math.random().toString(36).slice(2,7),
       name:name.trim(), phone:phone, mode:state.mode, addr:addr.trim(), note:note.trim(),
       gov: state.mode==='delivery' ? state.gov : '', ship: shipCost(cartTotal()),
+      pay: (payFrom ? 'vcash' : 'cod'),
+      payFrom: payFrom || '',
+      payRef: ((($('#cPayRef')||{}).value)||'').trim(),
       email: ($('#cEmail')||{}).value || '',
       items: items.map(function(i){
         var e=effPrice(i.p,liveOffer());
@@ -1141,6 +1190,7 @@
       }) };
   }
   function orderDone(j){
+    var plPay = (state.pay==='vcash' && vcashNum()) ? 'vcash' : 'cod';
     state.cart = {}; save('wk_cart_v1', state.cart);
     state.coupon = null;
     if(j && j.pts){
@@ -1155,6 +1205,7 @@
       + '<h3>تم استلام طلبك</h3>'
       + '<p class="odone-no">رقم الطلب <b dir="ltr">'+esc(j.id||'')+'</b></p>'
       + '<p class="odone-tot">الإجمالي '+money(j.total)+'</p>'
+      + (plPay==='vcash' ? '<p class="odone-vc">حوّلتِ على فودافون كاش — طلبك محجوز و<b>بانتظار تأكيد التحويل</b>. هنأكد ونكمّل على طول.</p>' : '')
       + (j.pts?'<p class="odone-pts">كسبت '+Number(j.pts)+' نقطة 🎁</p>':'')
       + '<p class="reassure" style="margin-top:8px">هنكلمك على واتساب لتأكيد التفاصيل والتوصيل.</p>'
       + '<a class="btn ghost" href="'+esc(inv)+'" target="_blank" rel="noopener" style="width:100%;margin-top:6px">عرض الفاتورة</a></div>';
@@ -1164,7 +1215,7 @@
     var fc=$('#fabCount'); if(fc) fc.textContent='0';
     toast('تم تسجيل طلبك ✓');
   }
-  function submitOrder(items,name,phone,addr,note){
+  function submitOrder(items,name,phone,addr,note,payFrom){
     var btn=$('#sendOrder'); if(btn){ btn.disabled=true; btn.textContent='بنسجّل طلبك…'; }
     var fallback=function(){
       if(btn){ btn.disabled=false; btn.textContent='إتمام الطلب'; }
@@ -1172,7 +1223,7 @@
       sendOrderWhatsApp(items,name,phone,addr,note,true);
     };
     if(!S.cloud){ fallback(); return; }
-    var pl = orderPayload(items,name,phone,addr,note);
+    var pl = orderPayload(items,name,phone,addr,note,payFrom);
     var cu = custOf();
     if(cu){ pl.token = cu.token; }
     if(state.coupon){ pl.coupon = state.coupon.code; }
