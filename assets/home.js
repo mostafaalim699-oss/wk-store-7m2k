@@ -93,20 +93,6 @@
     });
   }
 
-  function trustBand(){
-    if(document.getElementById('hTrust')) return;
-    var main=document.querySelector('main.wrap'); if(!main) return;
-    var b=el('<section class="htrust-band" id="hTrust">'
-      +'<div class="row"><span class="ic">🏬</span><span><b>المحل</b>زنقة الستات، المنشية، الإسكندرية — استلام مباشر.</span></div>'
-      +'<div class="row"><span class="ic">🚚</span><span><b>التوصيل</b>لكل مكان، والتفاصيل بتتأكد على واتساب قبل الشحن.</span></div>'
-      +'<div class="row"><span class="ic">💬</span><span><b>الطلب</b>ابعتي القطع اللي عجبتك، وبنأكدلك المتاح والسعر النهائي.</span></div>'
-      +'<a class="wa2" href="https://wa.me/'+WA+'" target="_blank" rel="noopener">💬 اطلبي على واتساب</a>'
-      +'<a class="hpol" href="trust.html">كل التفاصيل والسياسات ←</a></section>');
-    main.appendChild(b);
-    var ic=document.getElementById('installCard');
-    if(ic && ic.previousElementSibling!==b){ try{ b.after(ic); }catch(e){} }
-  }
-
   function allHead(){
     if(document.getElementById('hAllHead')) return;
     var chips=document.getElementById('chips'); if(!chips) return;
@@ -124,7 +110,7 @@
     var ads=document.getElementById('homeAdsTop'); if(ads && ads.querySelector('.home-ads-empty')) ads.style.display='none';
   }
 
-  hero(); allHead(); trustBand(); hideEmptyAds();
+  hero(); allHead(); hideEmptyAds();
   var tries=0;
   var t=setInterval(function(){
     tries++;
