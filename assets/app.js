@@ -154,7 +154,7 @@
       var img = ready.length ? ready[0].ph[0] : 'logo.png';
       var on = x===state.cat;
       return '<button type="button" class="chip catchip'+(on?' on':'')+(x==='__offer__'?' off':'')+'" data-cat="'+esc(x)+'" aria-pressed="'+on+'" aria-label="قسم '+esc(label)+'، '+items.length+' منتج">'
-        +'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="">'
+        +'<img loading="eager" decoding="async" src="'+esc(img)+'" alt="">'
         +'<b>'+esc(label)+'</b><small>'+items.length+' منتج</small></button>';
     }).join('');
     /* خلي البطاقة المختارة باينة في الشريط من غير ما الصفحة تنط */
