@@ -241,3 +241,18 @@ body.store .chip.catchip.on b{color:#0B1119}
 body.store .chip.catchip.on small{color:#5C4300}
 body.store .chip.catchip.on img{outline:2px solid rgba(255,255,255,.75);outline-offset:-2px}
 body.store .chip.catchip:active{transform:scale(.97)}
+
+/* ===== الهيدر ثابت فوق الشاشة دايمًا ===== */
+:root{--wk-header-h:58px}
+body.store{padding-top:calc(var(--wk-header-h) + env(safe-area-inset-top,0px))}
+body.store header{position:fixed;top:0;left:0;right:0;z-index:60;padding-top:env(safe-area-inset-top,0px);background:rgba(11,17,25,.98);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.store .hbar{height:var(--wk-header-h)}
+body.store main{scroll-margin-top:calc(var(--wk-header-h) + 12px)}
+body.store .chips{top:calc(var(--wk-header-h) + env(safe-area-inset-top,0px))}
+@media(max-width:560px){
+  :root{--wk-header-h:56px}
+  body.store .hbar{gap:7px}
+  body.store .brand b{font-size:15.5px;white-space:nowrap}
+  body.store .brand span{font-size:10.5px;white-space:nowrap}
+  body.store .iconbtn{width:38px;height:38px;flex:0 0 38px;border-radius:11px}
+}
