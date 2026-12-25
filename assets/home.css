@@ -146,3 +146,13 @@ body.store .toolbar .favtool{font-size:11.5px}
 /* علامة صح ظاهرة دايًا: باهتة لما الفلتر مقفول، دهبي لما يتفعّل */
 body.store .toolbar .tool.check input::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:#CFC3AB;font-weight:900}
 body.store .toolbar .tool.check input:checked::after{color:#2A1D12}
+
+/* ===== بالِت غامق + دهبي: الهيدر والهيرو نفس العائلة (كحلي غامق) ===== */
+body.store header{background:linear-gradient(180deg,#080D14 0%,#0E1826 100%);border-bottom:1px solid rgba(212,175,55,.45)}
+body.store .home-intro-card{
+  background:
+    radial-gradient(520px 200px at 88% -18%, rgba(243,217,139,.14), transparent 60%),
+    linear-gradient(180deg,#0B1119 0%,#101A26 55%,#16222F 100%);
+  border-top:1px solid rgba(212,175,55,.55);
+}
+body.store .home-header{border-bottom:0}
