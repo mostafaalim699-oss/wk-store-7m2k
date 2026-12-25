@@ -527,6 +527,7 @@
     }
     if(state.data){ chips(); grid(); renderRecent(); }
     paintNav();
+    document.documentElement.classList.remove('wk-boot');
     window.scrollTo({top:0,behavior:fromHistory?'auto':'smooth'});
   }
   function goView(view, cat){
