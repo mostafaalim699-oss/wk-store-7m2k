@@ -306,7 +306,7 @@ body.store #homeIntroCard{margin-top:10px;margin-bottom:0}
 body.store #offerBanner{margin-top:10px;margin-bottom:10px}
 body.store #homeAdsTop{margin-top:10px;margin-bottom:0}
 body.store #installCard{margin-top:10px;margin-bottom:0}
-body.store main.wrap{padding-bottom:10px}
+body.store main.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
 /* ===== كارت التوصيل المجاني في الرئيسية ===== */
 body.store #freeShipCard{margin-top:10px;margin-bottom:0;border-color:rgba(212,175,55,.55)}
@@ -340,3 +340,6 @@ body.store .fab .b{position:absolute;top:-4px;inset-inline-end:-4px;min-width:19
 /* هيكل تحميل السعر — ممنوع أي رقم قبل ما الأسعار توصل */
 .psk{display:inline-block;width:62px;height:13px;border-radius:6px;background:linear-gradient(90deg,#EFE6D6 0%,#F8F2E7 50%,#EFE6D6 100%);background-size:200% 100%;animation:wksk 1.15s linear infinite;vertical-align:middle}
 @keyframes wksk{from{background-position:0 0}to{background-position:-200% 0}}
+
+/* زر السلة العايم يختفي وهو فوق كارت التثبيت */
+body.fab-hold .fab{display:none!important}
