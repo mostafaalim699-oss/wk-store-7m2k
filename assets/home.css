@@ -283,3 +283,6 @@ body.store .home-intro-cats{font-family:'Tajawal',sans-serif;font-weight:700;col
 /* ===== تاب الأقسام: شيل المسافة الفاضية بين العنوان وأول قسم ===== */
 body.store #catsView.catsview{padding-bottom:0;margin-bottom:0}
 body.store #catsHost .hcats:first-child .hhead{margin-top:2px}
+
+/* ===== عنوان الهيرو: خط عريض sans (Tajawal ExtraBold) زي النسخة القديمة ===== */
+body.store .home-intro-card h2{font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;font-weight:800;letter-spacing:0;line-height:1.38;font-size:clamp(21px,5.6vw,26px)}
