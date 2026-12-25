@@ -1,5 +1,5 @@
-var CACHE = 'wk-v104';
-var BUILD='128';
+var CACHE = 'wk-v105';
+var BUILD='129';
 var SHELL = ['./','index.html','admin.html','assets/style.css','assets/theme.css','assets/app.js','assets/home.js','assets/home.css','assets/fonts.css','assets/config.js','assets/admin.js','data.json','manifest.json','manifest-admin.json','icon-192.png?v=2','icon-512.png?v=2','icon-180.png?v=2','icon-maskable-512.png?v=2','favicon-32.png','favicon-64.png','logo.png','img/header-home.svg','assets/qr-store.svg','qr-poster.html','offline.html','orders.html','invoice.html','account.html','customers.html','sizes.html','shipping.html','assets/shipping.js','assets/orders.js','assets/invoice.js','assets/account.js','assets/customers.js','assets/install-admin.js','icon-admin-192.png','icon-admin-512.png','icon-admin-180.png','icon-admin-32.png','icon-admin-maskable-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
