@@ -257,3 +257,16 @@ body.store .home-intro-card{
     linear-gradient(180deg,rgba(7,12,18,.45) 0%,rgba(9,15,23,.30) 40%,rgba(8,13,20,.92) 78%,#0B1119 100%),
     url('../img/hero-bg-sm.webp')}
 }
+
+/* ===== الهيرو توأم بانر العرض: نفس الكارت ونفس العرض ===== */
+body.store .home-intro-card{
+  width:auto;
+  margin:14px 0 14px;
+  margin-inline:0;
+  padding:22px 18px 18px;
+  border-radius:26px;
+  border:1px solid rgba(212,175,55,.45);
+  box-shadow:0 18px 40px rgba(11,17,25,.22);
+}
+body.store .home-intro-card:after{display:none}
+body.store .home-intro-card h2{font-size:clamp(20px,5.4vw,25px);line-height:1.42}
