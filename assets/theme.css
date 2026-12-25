@@ -263,8 +263,9 @@ body.store .chips{top:calc(var(--wk-header-h) + env(safe-area-inset-top,0px))}
 .home-header img{width:100%;height:auto;display:block}
 
 /* بطاقة «كل اللي بتدوري عليه» تحت صورة الهيدر */
-.home-intro-card{margin:14px 0 4px;padding:30px 22px 26px;border-radius:26px;text-align:center;color:#FFF8EA;background:radial-gradient(120% 160% at 85% 0%,rgba(212,175,55,.34),transparent 55%),linear-gradient(135deg,#241A10 0%,#3A2A18 55%,#57401F 100%);border:1px solid rgba(212,175,55,.5);box-shadow:0 20px 44px rgba(74,52,18,.28)}
-.home-intro-card h2{margin:0;font-size:clamp(25px,6vw,40px);line-height:1.35;font-weight:900;color:#FFFDF6;text-shadow:0 2px 14px rgba(0,0,0,.35)}
-.home-intro-cats{margin:14px 0 0;font-size:clamp(15px,3.8vw,21px);line-height:1.9;font-weight:700;color:#EAD9AE}
-.home-intro-delivery{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:18px 0 0;padding:10px 22px;border-radius:999px;background:rgba(255,248,234,.1);border:1px solid rgba(234,217,174,.45);font-size:clamp(14px,3.6vw,18px);font-weight:800;color:#FFF3D6}
-.home-intro-delivery i{font-style:normal;opacity:.55}
+.home-intro-card{margin:14px 2px 4px;padding:34px 30px 30px;border-radius:30px;text-align:right;color:#FFF8EA;background:linear-gradient(to left,#211A12 0%,#332619 48%,#5C4527 82%,#775A32 100%);border:1px solid rgba(212,175,55,.35);box-shadow:0 18px 40px rgba(74,52,18,.24)}
+.home-intro-card h2{margin:0;font-size:clamp(27px,6.4vw,42px);line-height:1.35;font-weight:900;color:#FFFDF6}
+.home-intro-cats{margin:12px 0 0;font-size:clamp(15px,3.9vw,21px);line-height:1.9;font-weight:600;color:#E9DCC2}
+.home-intro-delivery{display:inline-flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px 12px;margin:20px 0 0;padding:10px 20px;border-radius:999px;background:rgba(255,248,234,.08);border:1px solid rgba(255,248,234,.38);font-size:clamp(14px,3.7vw,18px);font-weight:700;color:#FFF6E2}
+.home-intro-delivery i{font-style:normal;opacity:.6}
+@media(max-width:520px){.home-intro-card{padding:28px 22px 24px;border-radius:26px}.home-intro-delivery{padding:9px 16px}}
