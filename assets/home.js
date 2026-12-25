@@ -20,7 +20,7 @@
     var tr=el('<div class="htrust"><span>🚚 توصيل لكل مكان</span><span>🏬 استلام من المحل</span></div>');
     card.appendChild(cta); card.appendChild(tr);
     var go=document.getElementById('hGoCats');
-    if(go) go.onclick=function(){ var s=document.getElementById('hCats'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); else scrollTo('#shop'); };
+    if(go) go.onclick=function(){ var b=document.querySelector('[data-nav="cats"]'); if(b) b.click(); else scrollTo('#shop'); };
   }
 
   function catsSection(d){
