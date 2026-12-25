@@ -164,11 +164,16 @@ body.store .home-intro-card{
 body.store .home-header{border-bottom:0}
 
 /* ===== شريط صفحة المنتج: أصغر وأرشق ===== */
-#prodSheet .pbar{padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:7px;align-items:stretch}
-#prodSheet .pbar .btn{padding:12px 10px;font-size:13px;border-radius:13px;font-weight:800;min-height:48px;line-height:1.15}
-#prodSheet .pbar .btn.gold{flex:1.7;font-size:15px;font-weight:900}
-#prodSheet .pbar .btn.ghost{flex:1;font-size:12px}
-#prodSheet .pbar .btn.share{flex:0 0 auto;padding-inline:11px;font-size:14px;font-weight:800}
+/* بلوك الشراء جوه صفحة المنتج (مش شريط ثابت) */
+#pBody .buybox{margin-top:14px;padding:12px;border:1px solid #E6DFD1;border-radius:16px;background:linear-gradient(180deg,#FFFDF8 0%,#FBF4E6 100%)}
+#pBody .qtyline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+#pBody .qtyline .qlab{font-size:12.5px;font-weight:800;color:#6B7381}
+#pBody .buybox .qty{margin:0}
+#pBody .buyadd{display:block;width:100%;padding:14px;font-size:16px;font-weight:900;border-radius:14px;min-height:52px}
+#pBody .buyrow{display:flex;gap:8px;margin-top:9px}
+#pBody .buyrow .buywa{flex:1;font-size:13.5px;font-weight:800;padding:11px;border-radius:12px}
+#pBody .buyrow .buyshare{flex:0 0 auto;padding-inline:13px;font-size:15px;font-weight:800;border-radius:12px}
+#pBody .buybox .favline{margin-top:10px;width:100%}
 #prodSheet .sc{padding-bottom:14px}
 
 /* اقتراحات صفحة المنتج: صفّين بصور أوضح */
