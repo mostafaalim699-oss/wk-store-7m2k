@@ -134,7 +134,7 @@
       return '<button class="chip'+(x===state.cat?' on':'')+(x==='__offer__'?' off':'')+'" data-cat="'+esc(x)+'" aria-pressed="'+(x===state.cat)+'">'+esc(label)+' <small>'+n+'</small></button>';
     }).join('');
   }
-  var SYN={'زركون':'زركون','زيركون':'زركون','ذركون':'زركون','زيركن':'زركون','استانلس':'استانلس','ستانلس':'استانلس','ستنلس':'استانلس','بليتد':'بليتد','بليتيد':'بليتد','بلايتيد':'بليتد','بليت':'بليتد','دهب':'دهب','ذهب':'دهب','فضي':'فضي','فضه':'فضي','جولد':'جولد','قولد':'جولد'};
+  var SYN={'زركون':'زركون','زيركون':'زركون','ذركون':'زركون','زيركن':'زركون','استانلس':'استانلس','ستانلس':'استانلس','ستنلس':'استانلس','بليتد':'بليتد','بليتيد':'بليتد','بلايتيد':'بليتد','بليت':'بليتد','دهب':'دهب','ذهب':'دهب','فضي':'فضي','فضه':'فضي','جولد':'جولد','قولد':'جولد','فرزاتشي':'فيرزتشي','فرزاتشى':'فيرزتشي','فيرزاتشي':'فيرزتشي','فيرزاتشى':'فيرزتشي','فرساتشي':'فيرزتشي','فيرزتشى':'فيرزتشي','versace':'فيرزتشي','لازوردى':'لازوردي','كاميه':'كاميه','كامية':'كاميه'};
   function normAr(v){
     var t=String(v==null?'':v).toLowerCase()
       .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
@@ -164,6 +164,45 @@
       if(tok.length<4) return false;
       return words.some(function(w){ return editDist(tok,w)<=1; });
     });
+  }
+  var TYPE_WORDS=['حلق','خاتم','خواتم','سلسله','سلسلة','سلاسل','كوليه','كوليهات','انسيال','انسيالات','اسوره','اساور','أساور','غويشه','غوايش','طقم','أطقم','دبله','محبس','بريمه','توينز'];
+  var GENERIC_WORDS=['استانلس','دهب','صيني','جولد','فضي','فضه','فصوص','بيور','سوبر','لوكس','شكل','جديد','موديل','كارت','بليتد','زركون'];
+  function tokenMatch(p,tok){
+    var hay=normAr(p.n+' '+p.c+' '+(p.d||''));
+    if(hay.indexOf(tok)>-1) return true;
+    if(tok.length<4) return false;
+    return hay.split(' ').some(function(w){ return w.indexOf(tok)===0 || tok.indexOf(w)===0 && w.length>=4 || editDist(tok,w)<=1; });
+  }
+  /* تشكيلة متشابهة: كلمة مميزة (براند/ستايل) تجيب كل قطعها عبر الأقسام،
+     حتى لو البحث فيه كلمة نوع زي «حلق فرزاتشي» ومفيش حلق فرزاتشي أصلًا */
+  function collectionFor(q){
+    if(!state.data||!q||!q.trim()) return null;
+    var toks=normAr(q).split(' ').filter(Boolean);
+    var hiddenCats=(state.data.shop&&state.data.shop.hiddenCats)||[];
+    var best=null;
+    toks.forEach(function(tok){
+      if(tok.length<4||TYPE_WORDS.indexOf(tok)>-1||GENERIC_WORDS.indexOf(tok)>-1) return;
+      var items=state.data.products.filter(function(p){ return hiddenCats.indexOf(p.c)<0 && tokenMatch(p,tok); });
+      if(items.length>=2 && (!best||items.length>best.items.length)){
+        var byCat={};
+        items.forEach(function(p){ byCat[p.c]=(byCat[p.c]||0)+1; });
+        var raw=q.trim().split(/\s+/).filter(function(w){ return normAr(w)===tok; })[0]||tok;
+        best={token:tok,label:raw,items:items,byCat:byCat};
+      }
+    });
+    return best;
+  }
+  function renderSuggestions(){
+    var box=document.getElementById('suggestBox'); if(!box||!state.data) return;
+    var coll=collectionFor(state.q);
+    if(!coll){ box.hidden=true; box.innerHTML=''; return; }
+    var cats=Object.keys(coll.byCat);
+    box.innerHTML='<div class="suggest-title">تشكيلة '+esc(coll.label)+' كاملة — '+coll.items.length+' قطعة في '+cats.length+' قسم</div>'
+      +'<div class="suggest-chips">'
+      +'<button type="button" class="suggest-chip main" data-suggest-all="'+esc(coll.label)+'">كل '+esc(coll.label)+' <small>'+coll.items.length+'</small></button>'
+      +cats.map(function(c){ return '<button type="button" class="suggest-chip" data-suggest-cat="'+esc(c)+'" data-suggest-label="'+esc(coll.label)+'">'+esc(c)+' '+esc(coll.label)+' <small>'+coll.byCat[c]+'</small></button>'; }).join('')
+      +'</div>';
+    box.hidden=false;
   }
   function hasPhoto(p){ return !!(p.ph&&p.ph[0]); }
   function isFav(id){ return state.fav.indexOf(id)>-1; }
@@ -200,22 +239,34 @@
   function filtered(){
     var q = state.q.trim();
     var off=liveOffer();
+    var coll=collectionFor(q);
     var hiddenCats=(state.data.shop&&state.data.shop.hiddenCats)||[];
     var list=state.data.products.filter(function(p){
       if(hiddenCats.indexOf(p.c)>-1) return false;
-      if(state.cat==='__offer__'){ if(!inOffer(p,off)) return false; }
-      else if(state.cat!=='الكل' && p.c!==state.cat) return false;
-      if(state.onlyPhotos && !hasPhoto(p)) return false;
+      if(coll){
+        /* بحث التشكيلة: كل قطع الكلمة المميزة عبر الأقسام، حتى اللي صورتها لسه بتتجهز */
+        if(!tokenMatch(p,coll.token)) return false;
+        if(state.cat!=='الكل' && state.cat!=='__offer__' && p.c!==state.cat) return false;
+        if(state.cat==='__offer__' && !inOffer(p,off)) return false;
+      } else {
+        if(state.cat==='__offer__'){ if(!inOffer(p,off)) return false; }
+        else if(state.cat!=='الكل' && p.c!==state.cat) return false;
+        if(state.onlyPhotos && !hasPhoto(p)) return false;
+        if(q && !matchesQuery(p,q)) return false;
+      }
       if(state.favOnly && !isFav(p.id)) return false;
       if(!matchesPrice(p,off)) return false;
       if(!matchesMaterial(p)) return false;
-      if(q && !matchesQuery(p,q)) return false;
       return true;
     });
     var price=function(p){ var e=effPrice(p,off); return e.now==null?Infinity:e.now; };
     if(state.sort==='price-asc') list.sort(function(a,b){return price(a)-price(b);});
     else if(state.sort==='price-desc') list.sort(function(a,b){return price(b)-price(a);});
     else if(state.sort==='name') list.sort(function(a,b){return normAr(a.n).localeCompare(normAr(b.n),'ar');});
+    else if(coll){
+      var order=visibleCats();
+      list.sort(function(a,b){ var d=order.indexOf(a.c)-order.indexOf(b.c); return d||((hasPhoto(b)?1:0)-(hasPhoto(a)?1:0)); });
+    }
     else list.sort(function(a,b){ return (hasPhoto(b)?1:0)-(hasPhoto(a)?1:0); });
     return list;
   }
@@ -245,7 +296,11 @@
     var list = filtered();
     var hiddenNoPhoto = state.onlyPhotos ? state.data.products.filter(function(p){ return !hasPhoto(p); }).length : 0;
     var meta=document.getElementById('resultMeta');
-    if(meta) meta.textContent=(state.favOnly?'مفضلتك: ':'ظاهر ')+list.length+' منتج'+(hiddenNoPhoto?' • '+hiddenNoPhoto+' منتج لسه صورته بتتجهز':'');
+    var coll=collectionFor(state.q);
+    if(meta) meta.textContent=coll
+      ? 'تشكيلة '+coll.label+': '+list.length+' قطعة'+(state.cat!=='الكل'&&state.cat!=='__offer__'?' في قسم '+state.cat:' في '+Object.keys(coll.byCat).join('، '))
+      : (state.favOnly?'مفضلتك: ':'ظاهر ')+list.length+' منتج'+(hiddenNoPhoto?' • '+hiddenNoPhoto+' منتج لسه صورته بتتجهز':'');
+    renderSuggestions();
     var cs=$('#catSub'); if(cs && (state.view==='cat'||state.view==='fav')) cs.textContent=list.length+' منتج ظاهر';
     var more=$('#loadMore');
     if(!list.length){
@@ -403,18 +458,23 @@
     if(!state.data && view!=='home'){ state.view=view; if(cat) state.cat=cat; paintNav(); return; }
     state.view=view;
     if(view==='home'){ state.cat='الكل'; state.favOnly=false; }
+    if(view==='cats'){ state.cat='الكل'; }
     if(view==='cat' && cat){ state.cat=cat; state.favOnly=false; }
     if(view==='fav'){ state.favOnly=true; }
     if(view==='cats'){ state.favOnly=false; }
     resetLimit(); paintFav();
     var inCats=view==='cats';
     var inCat=view==='cat'||view==='fav';
+    var inHome=view==='home';
     ['.hero','#offerBanner','#installCard','#socialRow','#homeExtras','.trust','.faq','footer'].forEach(function(sel){
-      document.querySelectorAll(sel).forEach(function(el){ el.classList.toggle('viewhide', inCats||inCat); });
+      document.querySelectorAll(sel).forEach(function(el){ el.classList.toggle('viewhide', !inHome); });
     });
-    ['#searchBox','#chips','.toolbar','#resultMeta','#grid','#loadMore','#recentSec'].forEach(function(sel){
-      var el=$(sel); if(el) el.classList.toggle('viewhide', inCats);
+    /* الرئيسية إعلانات بس: مفيش بحث منتجات ولا شبكة منتجات فيها.
+       الأقسام = صفحة المنتجات: شبكة الأقسام فوق وكل المنتجات تحتها. */
+    ['#searchBox','#suggestBox','#chips','.toolbar','#resultMeta','#grid','#loadMore'].forEach(function(sel){
+      var el=$(sel); if(el) el.classList.toggle('viewhide', inHome);
     });
+    var rs=$('#recentSec'); if(rs) rs.classList.toggle('viewhide', inHome||inCats);
     var cv=$('#catsView'); if(cv) cv.hidden=!inCats;
     var ch=$('#catHead');
     if(ch){
@@ -448,8 +508,38 @@
   }
 
 
+  function safeAdUrl(u){
+    u=String(u||'').trim();
+    if(!u) return '';
+    if(/^https?:\/\//i.test(u)||/^#/.test(u)) return u;
+    return '';
+  }
+  function renderAds(){
+    var box=$('#homeAds'); if(!box||!state.data) return;
+    var ads=((state.data.shop&&state.data.shop.ads)||[]).filter(function(a){ return a && a.on!==0 && (a.img||a.title||a.text); });
+    if(!ads.length){
+      box.innerHTML='<div class="home-ads-empty"><b>أهلًا بيكي في محلات وليد وكريم</b>'
+        +'<span>تصفحي الأقسام وشوفي أحدث التشكيلات، واطلبي على واتساب.</span>'
+        +'<button type="button" class="btn gold" data-go-cats>تصفحي الأقسام</button></div>';
+      return;
+    }
+    box.innerHTML=ads.map(function(a){
+      var img=String(a.img||'').trim();
+      var imgOk=/^(https?:\/\/|data:image\/|img\/)/i.test(img);
+      var link=safeAdUrl(a.link);
+      var btn=a.btn?esc(a.btn):(link?'شوفي التفاصيل':'');
+      return '<article class="adbanner">'
+        +(imgOk?'<img loading="lazy" decoding="async" src="'+esc(img)+'" alt="'+esc(a.title||'إعلان محلات وليد وكريم')+'">':'')
+        +'<div class="adbanner-body">'
+        +(a.title?'<h3>'+esc(a.title)+'</h3>':'')
+        +(a.text?'<p>'+esc(a.text)+'</p>':'')
+        +(link&&btn?'<button type="button" class="btn gold adbanner-btn" data-ad-link="'+esc(link)+'">'+btn+'</button>':'')
+        +'</div></article>';
+    }).join('');
+  }
   function renderHomeExtras(){
-    var hc=$('#homeCats'), hf=$('#homeFeat'); if(!hc||!hf||!state.data) return;
+    var hc=$('#homeCats'); if(!hc||!state.data) return;
+    renderAds();
     var off=liveOffer();
     var list=(off?['__offer__']:[]).concat(visibleCats());
     hc.innerHTML=list.map(function(c){
@@ -458,13 +548,6 @@
       var label=c==='__offer__'?'العروض':c;
       return '<button class="home-cat" type="button" data-open-cat="'+esc(c)+'" aria-label="افتحي قسم '+esc(label)+'"><img loading="lazy" decoding="async" src="'+esc(img)+'" alt=""><b>'+esc(label)+'</b><small>'+items.length+' منتج</small></button>';
     }).join('');
-    var hidden=visibleCats();
-    var pool=state.data.products.filter(function(p){ return hidden.indexOf(p.c)>-1 && hasPhoto(p) && p.s!==0; });
-    var discounted=pool.filter(function(p){ var e=effPrice(p,off); return e.was&&e.now&&e.was>e.now; })
-      .sort(function(a,b){ var ea=effPrice(a,off), eb=effPrice(b,off); return (eb.was-eb.now)/eb.was-(ea.was-ea.now)/ea.was; });
-    var feat=(discounted.length>=4?discounted:pool).slice(0,8);
-    var t=$('#homeFeatTitle'); if(t) t.textContent=discounted.length>=4?'عروض ومختارات مميزة':'مختارات مميزة';
-    hf.innerHTML=feat.map(cardHtml).join('');
   }
 
 
@@ -673,19 +756,32 @@
       var si=$('#searchInput'); if(si) si.value='';
       var ps=$('#priceSel'); if(ps) ps.value='all';
       var ms=$('#materialSel'); if(ms) ms.value='all';
-      state.view='home'; paintFav(); render(); applyView('home',null,true); return;
+      paintFav(); render(); applyView('cats',null,true); return;
     }
     var sim=t.closest('[data-similar]');
     if(sim){ openProduct(sim.dataset.similar); var sc=$('#pBody'); if(sc) sc.scrollTop=0; return; }
     var rec=t.closest('[data-recent]');
     if(rec){ openProduct(rec.dataset.recent); return; }
+    var sugAll=t.closest('[data-suggest-all]');
+    if(sugAll){ state.q=sugAll.dataset.suggestAll; var si2=$('#searchInput'); if(si2) si2.value=state.q; var cs2=$('#clearSearch'); if(cs2) cs2.hidden=false; goView('cats'); return; }
+    var sugCat=t.closest('[data-suggest-cat]');
+    if(sugCat){ state.q=sugCat.dataset.suggestLabel; var si3=$('#searchInput'); if(si3) si3.value=state.q; var cs3=$('#clearSearch'); if(cs3) cs3.hidden=false; goView('cat',sugCat.dataset.suggestCat); return; }
+    var adLink=t.closest('[data-ad-link]');
+    if(adLink){
+      var u=adLink.dataset.adLink;
+      if(u==='#cats') goView('cats');
+      else if(u==='#fav') goView('fav');
+      else if(/^#cat=/.test(u)) goView('cat',decodeURIComponent(u.slice(5)));
+      else if(/^https?:\/\//i.test(u)) window.open(u,'_blank','noopener');
+      return;
+    }
     var openCat=t.closest('[data-open-cat]');
-    if(openCat){ var oc=openCat.dataset.openCat; if(oc==='الكل') goView('home'); else goView('cat',oc); return; }
+    if(openCat){ var oc=openCat.dataset.openCat; if(oc==='الكل') goView('cats'); else goView('cat',oc); return; }
     if(t.closest('[data-go-home]')){ goView('home'); return; }
     if(t.closest('[data-go-cats]')){ goView('cats'); return; }
-    if(t.closest('[data-go-all]')){ goView('home'); return; }
+    if(t.closest('[data-go-all]')){ goView('cats'); return; }
     var chip = t.closest('.chip');
-    if(chip){ var cc=chip.dataset.cat; if(cc==='الكل') goView('home'); else goView('cat',cc); return; }
+    if(chip){ var cc=chip.dataset.cat; if(cc==='الكل') goView('cats'); else goView('cat',cc); return; }
     var add = t.closest('[data-add]');
     if(add){ e.stopPropagation(); addToCart(add.dataset.add,1); return; }
     var card = t.closest('.card');
@@ -702,7 +798,7 @@
   var btnFav=$('#btnFav');
   if(btnFav) btnFav.onclick=function(){ goView('fav'); };
   var favT=$('#favToggle');
-  if(favT) favT.onclick=function(){ if(state.favOnly) goView('home'); else goView('fav'); };
+  if(favT) favT.onclick=function(){ if(state.favOnly) goView('cats'); else goView('fav'); };
   var priceSel=$('#priceSel');
   if(priceSel) priceSel.addEventListener('change',function(){ state.price=priceSel.value; resetLimit(); grid(); });
   var matSel=$('#materialSel');
@@ -724,8 +820,8 @@
   if(vPrev) vPrev.onclick=function(e){ e.stopPropagation(); viewerGo(-1); };
   if(vNext) vNext.onclick=function(e){ e.stopPropagation(); viewerGo(1); };
   $('#fab').onclick = function(){ paintCart(); openSheet('#cartSheet','cart'); paintNav(); };
-  $('#btnSearch').onclick = function(){ var b=$('#searchBox'); b.classList.toggle('on'); if(b.classList.contains('on')) $('#searchInput').focus(); };
-  $('#searchInput').addEventListener('input', function(e){ state.q = e.target.value; resetLimit(); var cs=$('#clearSearch'); if(cs) cs.hidden=!state.q; if(state.view==='cats') applyView('home',null,true); else grid(); });
+  $('#btnSearch').onclick = function(){ if(state.view==='home') applyView('cats',null,true); var b=$('#searchBox'); b.classList.add('on'); $('#searchInput').focus(); };
+  $('#searchInput').addEventListener('input', function(e){ state.q = e.target.value; resetLimit(); var cs=$('#clearSearch'); if(cs) cs.hidden=!state.q; if(state.view==='home') applyView('cats',null,true); else grid(); });
   var sortSel=document.getElementById('sortSel');
   if(sortSel) sortSel.addEventListener('change', function(){ state.sort=sortSel.value; resetLimit(); grid(); });
   var photoTgl=document.getElementById('onlyPhotos');

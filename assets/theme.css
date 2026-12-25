@@ -206,3 +206,25 @@ body.store .hero-points span{background:rgba(255,255,255,.10);color:#F5EFE0;bord
   .hero-photo{width:100%;height:168px;border-radius:20px}
   .hero-logo-badge{width:44px;height:44px}
 }
+
+/* ===== الرئيسية: بنرات إعلانات صاحب المحل بس ===== */
+.home-ads{display:grid;gap:14px}
+.adbanner{border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#0B1119,#16202B 58%,#2A2013);border:1px solid rgba(212,175,55,.45);box-shadow:0 18px 42px rgba(120,95,40,.18);color:#F5EFE0}
+.adbanner img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}
+.adbanner-body{padding:16px 18px 18px}
+.adbanner-body h3{margin:0 0 6px;font-size:21px;color:#F3D98B}
+.adbanner-body p{margin:0;color:#E8E0CD;line-height:1.7}
+.adbanner-btn{margin-top:12px}
+.home-ads-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 18px;border-radius:24px;background:linear-gradient(180deg,#fff,#FFF8E8);border:1px dashed rgba(184,134,11,.45);color:#16202B}
+.home-ads-empty b{font-size:18px}
+.home-ads-empty span{color:#7A6A4F;line-height:1.7}
+.home-ads-empty .btn{margin-top:6px}
+
+/* ===== اقتراحات التشكيلة المتشابهة ===== */
+.suggestbox{margin:0 0 12px;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,#fff,#FFF8E8);border:1px solid rgba(184,134,11,.35);box-shadow:0 10px 26px rgba(120,95,40,.10)}
+.suggest-title{font-weight:900;color:#16202B;margin-bottom:9px;font-size:14.5px}
+.suggest-chips{display:flex;flex-wrap:wrap;gap:8px}
+.suggest-chip{border:1px solid rgba(184,134,11,.45);background:#fff;color:#16202B;font:inherit;font-weight:800;border-radius:999px;padding:9px 14px;cursor:pointer;min-height:42px}
+.suggest-chip small{color:#8A5F08;font-weight:900}
+.suggest-chip.main{background:linear-gradient(135deg,#F3D98B,#D4AF37);border-color:transparent;color:#0B1119}
+.suggest-chip:active{transform:scale(.97)}

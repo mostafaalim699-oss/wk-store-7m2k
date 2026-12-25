@@ -62,12 +62,13 @@
     fetch(cloud('action=admin&code='+(localStorage.getItem(LSCODE)||'')),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
       if(d&&d.error==='code'){ localStorage.removeItem(LSCODE); $('#gate').hidden=false; $('#app').hidden=true; $('#bar').hidden=true; return; }
       if(!d||!d.products) return;
-      var cur=JSON.stringify(st.data.products)+'|'+JSON.stringify((st.data.shop||{}).offers||[]);
+      var cur=JSON.stringify(st.data.products)+'|'+JSON.stringify((st.data.shop||{}).offers||[])+'|'+JSON.stringify((st.data.shop||{}).ads||[]);
       var fresh=(d.products||[]).map(function(p){return {id:p.id,n:p.n,c:p.c,p:p.p,w:p.w==null?null:p.w,ph:p.ph||[],d:p.d||'',s:p.s==null?1:p.s,post:p.post||null,material:p.material||p.m||'',size:p.size||p.sz||'',color:p.color||p.col||'',was:p.was==null?null:p.was}});
       var freshOffers=(d.shop&&d.shop.offers)||[];
-      if(JSON.stringify(fresh)+'|'+JSON.stringify(freshOffers)!==cur){
-        st.data.products=fresh; st.data.cats=d.cats||st.data.cats; st.data.hidden=d.hidden||[];
-        st.data.shop=st.data.shop||{}; st.data.shop.offers=freshOffers;
+      var freshAds=(d.shop&&d.shop.ads)||[];
+      if(JSON.stringify(fresh)+'|'+JSON.stringify(freshOffers)+'|'+JSON.stringify(freshAds)!==cur){
+        st.data.products=fresh; st.data.cats=d.cats||st.data.cats; if(d.shop){ st.data.shop=Object.assign({},st.data.shop,d.shop); } st.data.hidden=d.hidden||[];
+        st.data.shop=st.data.shop||{}; st.data.shop.offers=freshOffers; st.data.shop.ads=freshAds;
         renderAll();
       }
     }).catch(function(){});
@@ -101,7 +102,7 @@
   }
 
   /* ---------- render ---------- */
-  function renderAll(){ renderStats(); renderList(); renderCats(); renderOffers(); renderSettings(); }
+  function renderAll(){ renderStats(); renderList(); renderCats(); renderOffers(); renderAds(); renderSettings(); }
   function renderList(){
     var q=normAdm(st.q);
     var list=st.data.products.filter(function(p){
@@ -249,6 +250,86 @@
       for(var k=0;k<list.length;k++) if(list[k].id===o.id) i=k;
       if(i>-1) list[i]=o; else list.push(o);
       st.editingOffer=null; persist(); renderOffers(); toast('اتحفظ ✓ — اضغط نشر');
+    };
+  }
+
+  /* ---------- إعلانات الرئيسية (بنرات يضيفها صاحب المحل) ---------- */
+  function adsArr(){ st.data.shop=st.data.shop||{}; st.data.shop.ads=st.data.shop.ads||[]; return st.data.shop.ads; }
+  function renderAds(){
+    var el=$('#adlist'); if(!el||!st.data) return;
+    var list=adsArr();
+    el.innerHTML=list.length?list.map(function(a,i){
+      var img=a.img?'<img src="'+esc(a.img)+'" alt="">':'<img class="mk" src="logo.png" alt="">';
+      return '<div class="arow" data-adid="'+esc(a.id)+'">'+img
+        +'<div class="t"><b>'+esc(a.title||'إعلان بدون عنوان')+' '+(a.on===0?'<span class="pill">متوقف</span>':'<span class="badge2">ظاهر في الرئيسية</span>')+'</b>'
+        +'<span>'+esc(a.text||'')+(a.btn?(' • زر: '+esc(a.btn)):'')+(a.link?(' • '+esc(a.link)):'')+'</span></div>'
+        +'<div class="catbtns">'
+        +(i>0?'<button data-adup="'+esc(a.id)+'" aria-label="تقديم الإعلان">↑</button>':'')
+        +(i<list.length-1?'<button data-addown="'+esc(a.id)+'" aria-label="تأخير الإعلان">↓</button>':'')
+        +'<button data-adtoggle="'+esc(a.id)+'" aria-label="'+(a.on===0?'تفعيل الإعلان':'إيقاف الإعلان')+'">'+(a.on===0?'▶':'⏸')+'</button>'
+        +'<button data-adedit="'+esc(a.id)+'" aria-label="تعديل الإعلان">✎</button>'
+        +'</div></div>';
+    }).join(''):'<div class="empty">لسه ما ضفتش إعلانات. اضغط «+ إعلان جديد» وضيف أول بنر للرئيسية.</div>';
+  }
+  function newAd(){ st.editingAd={id:'ad'+Date.now().toString(36),img:'',title:'',text:'',btn:'',link:'',on:1}; paintAd(); }
+  function editAd(id){ var a=adsArr().filter(function(x){return x.id===id})[0]; if(!a) return; st.editingAd=JSON.parse(JSON.stringify(a)); paintAd(); }
+  function paintAd(){
+    var a=st.editingAd, el=$('#adlist'); if(!a||!el) return;
+    el.innerHTML=
+      '<div class="form"><h3>'+(a.title?'تعديل إعلان':'إعلان جديد للرئيسية')+'</h3>'
+      +'<div class="f"><label>معاينة البنر</label><div id="adPreview" style="border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0B1119;color:#F5EFE0"></div></div>'
+      +'<div class="f"><label>صورة البنر</label><label class="btn ghost" style="display:flex;padding:11px">📷 اختار صورة من موبايلك<input type="file" id="adFile" accept="image/*" hidden></label>'
+      +'<input id="adImgUrl" placeholder="أو حط رابط صورة https://…" dir="ltr" style="margin-top:8px" value="'+esc(/^https?:/.test(a.img||'')?a.img:'')+'"></div>'
+      +'<div class="f"><label>العنوان</label><input id="adTitle" value="'+esc(a.title||'')+'" placeholder="مثال: تشكيلة جديدة وصلت"></div>'
+      +'<div class="f"><label>النص (اختياري)</label><textarea id="adText" rows="2" placeholder="جملة قصيرة تحت العنوان">'+esc(a.text||'')+'</textarea></div>'
+      +'<div class="f"><label>نص الزر (اختياري)</label><input id="adBtn" value="'+esc(a.btn||'')+'" placeholder="مثال: شوفي التشكيلة"></div>'
+      +'<div class="f"><label>رابط الزر (اختياري)</label><input id="adLink" dir="ltr" value="'+esc(a.link||'')+'" placeholder="https://… أو #cats للأقسام">'
+      +'<p class="hint">اكتب #cats عشان الزر يفتح الأقسام، أو حط لينك واتساب/صفحة. سيبه فاضي لو البنر للعرض بس.</p></div>'
+      +'<div class="f"><label>الحالة</label><select id="adOn"><option value="1"'+(a.on!==0?' selected':'')+'>ظاهر في الرئيسية</option><option value="0"'+(a.on===0?' selected':'')+'>متوقف</option></select></div>'
+      +'<div style="display:flex;gap:8px;margin-top:6px"><button class="btn primary" id="adSave" style="flex:1">حفظ الإعلان</button><button class="btn ghost" id="adCancel" style="flex:0 0 auto;padding:14px 16px">إلغاء</button>'
+      +'<button class="btn ghost" id="adDel" style="flex:0 0 auto;padding:14px 16px;color:#b3261e">حذف</button></div></div>';
+    function preview(){
+      var img=($('#adImgUrl').value.trim()||a.img||'');
+      var t=$('#adTitle').value.trim(), x=$('#adText').value.trim(), b=$('#adBtn').value.trim();
+      $('#adPreview').innerHTML=(img?'<img src="'+esc(img)+'" alt="" style="width:100%;aspect-ratio:16/8;object-fit:cover;display:block">':'')
+        +'<div style="padding:14px 16px">'+(t?'<b style="font-size:19px;color:#F3D98B">'+esc(t)+'</b>':'<b style="color:#F3D98B">عنوان الإعلان</b>')
+        +(x?'<div style="margin-top:5px;color:#E8E0CD">'+esc(x)+'</div>':'')
+        +(b?'<div style="margin-top:10px"><span style="background:linear-gradient(135deg,#F3D98B,#D4AF37);color:#0B1119;font-weight:900;border-radius:999px;padding:8px 16px;display:inline-block">'+esc(b)+'</span></div>':'')
+        +'</div>';
+    }
+    ['adTitle','adText','adBtn','adImgUrl'].forEach(function(id){ document.getElementById(id).addEventListener('input',preview); });
+    preview();
+    $('#adFile').onchange=function(e){
+      var f=(e.target.files||[])[0]; if(!f) return;
+      toast('جاري تجهيز صورة الإعلان…');
+      compress(f).then(function(o){
+        function done(src){ a.img=src; $('#adImgUrl').value=/^https?:/.test(src)?src:''; preview(); toast('الصورة اتجهزت ✓'); }
+        if(ghToken()){
+          var fn='img/ad_'+Date.now()+'.jpg';
+          ghPut(fn,o.b64,'صورة إعلان '+fn,null).then(function(r){ done(r&&r.ok?fn:o.dataUrl); }).catch(function(){ done(o.dataUrl); });
+        } else done(o.dataUrl);
+      });
+    };
+    $('#adCancel').onclick=function(){ st.editingAd=null; renderAds(); };
+    $('#adDel').onclick=function(){
+      if(!confirm('تحذف الإعلان؟')) return;
+      st.data.shop.ads=adsArr().filter(function(x){return x.id!==a.id});
+      st.editingAd=null; persist(); renderAds(); toast('اتحذف — اضغط نشر');
+    };
+    $('#adSave').onclick=function(){
+      var url=$('#adImgUrl').value.trim();
+      if(url) a.img=url;
+      a.title=$('#adTitle').value.trim();
+      a.text=$('#adText').value.trim();
+      a.btn=$('#adBtn').value.trim();
+      a.link=$('#adLink').value.trim();
+      a.on=+$('#adOn').value;
+      if(!a.img&&!a.title&&!a.text){ toast('ضيف صورة أو عنوان على الأقل'); return; }
+      if(a.link&&!/^(https?:\/\/|#)/i.test(a.link)){ toast('رابط الزر لازم يبدأ بـ https:// أو #cats'); return; }
+      var list=adsArr(), i=-1;
+      for(var k=0;k<list.length;k++) if(list[k].id===a.id) i=k;
+      if(i>-1) list[i]=a; else list.push(a);
+      st.editingAd=null; persist(); renderAds(); toast('اتحفظ ✓ — اضغط نشر عشان يظهر في الرئيسية');
     };
   }
 
@@ -427,6 +508,19 @@
     if(af && !st.editing){ st.afilter=af.dataset.afilter; renderStats(); renderList(); return; }
     var ed=t.closest('[data-edit]'); if(ed){ edit(ed.dataset.edit); return; }
     var oe=t.closest('[data-oedit]'); if(oe){ editOffer(oe.dataset.oedit); return; }
+    var ae=t.closest('[data-adedit]'); if(ae){ editAd(ae.dataset.adedit); return; }
+    var at=t.closest('[data-adtoggle]');
+    if(at){ var ad=adsArr().filter(function(x){return x.id===at.dataset.adtoggle})[0];
+      if(ad){ ad.on=ad.on===0?1:0; persist(); renderAds(); toast(ad.on===0?'الإعلان اتوقف — اضغط نشر':'الإعلان بقى ظاهر — اضغط نشر'); } return; }
+    var au=t.closest('[data-adup]'), adn=t.closest('[data-addown]');
+    if(au||adn){
+      var aid=(au||adn).dataset.adup||(au||adn).dataset.addown;
+      var list=adsArr(), ix=-1;
+      for(var k2=0;k2<list.length;k2++) if(list[k2].id===aid) ix=k2;
+      var jx=au?ix-1:ix+1;
+      if(ix>-1&&jx>=0&&jx<list.length){ var tmp=list[ix]; list[ix]=list[jx]; list[jx]=tmp; persist(); renderAds(); }
+      return;
+    }
     var cr=t.closest('[data-catrename]');
     if(cr){
       var old=cr.dataset.catrename;
@@ -465,12 +559,13 @@
     if(tab){
       st.tab=tab.dataset.tab;
       document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b===tab)});
-      ['products','cats','offers','settings'].forEach(function(x){ $('#tab-'+x).hidden = x!==st.tab });
+      ['products','cats','offers','ads','settings'].forEach(function(x){ $('#tab-'+x).hidden = x!==st.tab });
       return;
     }
   });
   function wireAll(){
   var _np=document.getElementById('newOffer'); if(_np) _np.onclick=newOffer;
+  var _na=document.getElementById('newAd'); if(_na) _na.onclick=newAd;
   $('#newProd').onclick=function(){ st.editing={id:null,n:'',c:(st.data.cats||['حلق'])[0],w:null,p:null,ph:[],d:'',s:1,material:'',size:'',color:'',was:null}; paintEditor(); };
   $('#admSearch').addEventListener('input',function(e){ st.q=e.target.value; if(!st.editing) renderList(); });
   var acf=$('#admCatFilter'); if(acf) acf.addEventListener('change',function(){ st.catFilter=acf.value; if(!st.editing) renderList(); });

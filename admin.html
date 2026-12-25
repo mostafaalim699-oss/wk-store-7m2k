@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إدارة المتجر">
 <meta name="theme-color" content="#231f1b">
-<link rel="stylesheet" href="assets/style.css?v=28">
+<link rel="stylesheet" href="assets/style.css?v=34">
 <style>
 body{background:#f4efe7}
 .adm{padding:16px 14px 120px;max-width:760px;margin:0 auto}
@@ -83,6 +83,7 @@ body{background:#f4efe7}
     <button data-tab="products" class="on">المنتجات</button>
     <button data-tab="cats">الأقسام</button>
     <button data-tab="offers">العروض</button>
+    <button data-tab="ads">الإعلانات</button>
     <button data-tab="settings">إعدادات</button>
   </div>
   <div id="tab-products">
@@ -107,6 +108,14 @@ body{background:#f4efe7}
     <button class="btn primary" id="newProd" style="width:100%;margin-bottom:12px">+ منتج جديد</button>
     <div id="plist"></div>
   </div>
+  <div id="tab-ads" hidden>
+      <div class="form" style="margin-bottom:12px">
+        <h3>بنرات إعلانات الرئيسية</h3>
+        <p class="hint">دي البنرات اللي بتظهر في الشاشة الرئيسية بس. ضيف بنر بصورة وعنوان ونص وزر اختياري، رتّبه وفعّله أو وقّفه، وبعدين اضغط «نشر التغييرات».</p>
+      </div>
+      <button class="btn primary" id="newAd" style="width:100%;margin-bottom:10px">+ إعلان جديد</button>
+      <div id="adlist"></div>
+    </div>
   <div id="tab-offers" hidden>
       <button class="btn primary" id="newOffer" style="width:100%;margin-bottom:10px">+ عرض جديد</button>
       <div id="olist"></div>
@@ -167,8 +176,8 @@ body{background:#f4efe7}
   <a class="btn ghost" href="index.html" style="flex:0 0 auto;padding:14px 16px">المتجر</a>
 </div>
 <div class="toast" id="toast"></div>
-<script src="assets/config.js?v=32"></script>
-<script src="assets/admin.js?v=32"></script>
+<script src="assets/config.js?v=34"></script>
+<script src="assets/admin.js?v=34"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 </body>
 </html>
