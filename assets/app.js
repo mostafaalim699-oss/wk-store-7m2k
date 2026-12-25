@@ -1,6 +1,6 @@
 (function(){
   var S = window.SHOP || {};
-  var state = { data:null, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery' };
+  var state = { data:null, pricesReady:false, cat:'الكل', q:'', sort:'featured', onlyPhotos:false, price:'all', material:'all', favOnly:false, view:'home', limit:24, fav:load('wk_fav_v1',[]), recent:load('wk_recent_v1',[]), cart:load('wk_cart_v1',{}), cur:null, qty:1, mode:'delivery' };
   var $ = function(s,r){ return (r||document).querySelector(s); };
   state.form = load('wk_form_v1',{});
   function load(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v||d; }catch(e){ return d; } }
@@ -45,9 +45,10 @@
     return Math.round((e.was-e.now)*100/e.was);
   }
   function priceHtml(p, off, withDisc){
+    if(!state.pricesReady) return '<span class="psk" aria-label="جاري تحميل السعر"></span>';
     var e=effPrice(p,off);
     if(e.now==null) return '<span class="ask">اسأل عن السعر</span>';
-    if(e.was==null) return money(e.now)+' <small>قطاعي</small>';
+    if(e.was==null) return money(e.now);
     var pct=discPct(p,off);
     return '<s class="was">'+money(e.was)+'</s> '+money(e.now)+' <small>عرض</small>'+((withDisc&&pct>0)?' <span class="disc">خصم '+pct+'%</span>':'');
   }
@@ -95,18 +96,18 @@
     }).catch(function(e){ if(t) clearTimeout(t); throw e; });
   }
   function loadData(){
-    /* الأساس data.json (بييجي عبر rewrite من GitHub Pages) ويترسم فورًا،
-       والسحابة تحديث اختياري بمهلة قصيرة وفشل صامت — مفيش تعليق للأبد. */
-    var base = fetchJson('data.json', 8000)
-      .then(function(d){ if(!validData(d)) throw 0; return d; })
-      .catch(function(){ return load('wk_data_v1',null); });
-    base.then(function(d){ if(validData(d)){ state.data=d; render(); paintCart(); renderSocial(d.shop); } }).catch(function(){});
+    /* الأسعار والأقسام والعرض بتيجي من السحابة بس. data.json مبيستخدمش كسعر خالص،
+       عشان ممنوع يظهر رقم غير الرقم اللي في السلة ورسالة الواتساب. */
     var url = (S.cloud ? S.cloud + (S.cloud.indexOf('?')>-1?'&':'?') + 'action=data' : '');
-    if(!url) return base.then(function(d){ if(!validData(d)) throw 0; return d; });
-    return fetchJson(url, 6000)
-      .then(function(d){ if(!validData(d)) throw 0; save('wk_data_v1',d); state.liveData=true; return d; })
-      .catch(function(){ return base; })
-      .then(function(d){ if(!validData(d)) throw 0; return d; });
+    if(!url) return Promise.reject(new Error('no-cloud'));
+    return fetchJson(url, 9000)
+      .then(function(d){
+        if(!validData(d)) throw 0;
+        save('wk_data_v1', d);
+        try{ localStorage.setItem('wk_data_ts', String(Date.now())); }catch(e){}
+        state.liveData = true;
+        return d;
+      });
   }
 
 
@@ -129,20 +130,22 @@
     document.querySelectorAll('[data-soc]').forEach(function(el){
       var key = el.getAttribute('data-soc');
       var u = String(map[key] || '').trim();
-      el.hidden = false;
       if(u){
+        el.hidden = false;
         el.href = u; el.target = '_blank'; el.setAttribute('rel','noopener');
         el.removeAttribute('data-soon'); el.removeAttribute('aria-disabled');
         el.setAttribute('aria-label', names[key] || key);
       } else {
-        el.href = '#'; el.removeAttribute('target');
-        el.setAttribute('data-soon', names[key] || key);
-        el.removeAttribute('aria-disabled');
-        el.setAttribute('aria-label', (names[key] || key) + ' قريبًا');
+        el.hidden = true;
+        el.removeAttribute('href'); el.removeAttribute('target'); el.removeAttribute('data-soon');
       }
     });
-    var row = document.getElementById('socialRow');
-    if(row) row.hidden = false;
+    ['socialRow','aboutSocial'].forEach(function(id){
+      var row = document.getElementById(id);
+      if(!row) return;
+      var any = Array.prototype.some.call(row.querySelectorAll('.soc'), function(x){ return !x.hidden; });
+      row.hidden = !any;
+    });
     if(!document.body.dataset.soonBound){
       document.body.dataset.soonBound = '1';
       document.addEventListener('click', function(ev){
@@ -377,11 +380,11 @@
       var mat=materialOf(p);
       return '<article class="card" data-id="'+esc(p.id)+'">'
         + '<div class="ph'+(has?'':' phx')+'">'+ph
-        + (pct>0?'<span class="disc-badge">خصم '+pct+'%</span>':'')
+        + ((pct>0&&state.pricesReady)?'<span class="disc-badge">خصم '+pct+'%</span>':'')
         + (out?'<span class="stockout">خلص حاليًا</span>':'<span class="avail">متوفر</span>')
         + '<button class="favbtn'+(isFav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" aria-label="'+(isFav(p.id)?'إزالة من المفضلة':'إضافة للمفضلة')+'" aria-pressed="'+isFav(p.id)+'">♥</button></div>'
         + '<div class="body"><div class="nm">'+esc(p.n)+'</div>'
-        + '<div class="row"><div class="pr">'+priceHtml(p, liveOffer())+'</div><button class="add" data-add="'+esc(p.id)+'" aria-label="أضيفي '+esc(p.n)+' للسلة"'+(out?' disabled title="خلص حاليًا"':'')+'>+</button></div>'
+        + '<div class="row"><div class="pr">'+priceHtml(p, liveOffer())+'</div><button class="add" data-add="'+esc(p.id)+'" aria-label="أضيفي '+esc(p.n)+' للسلة"'+(out?' disabled title="خلص حاليًا"':(!state.pricesReady?' disabled title="الأسعار لسه بتتحمّل"':''))+'>+</button></div>'
         + '</div></article>';
   }
   function grid(){
@@ -702,7 +705,7 @@
 
 
 
-  function render(){ renderBanner(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); paintNav(); }
+  function render(){ renderBanner(); renderHomeExtras(); chips(); populateMaterials(); grid(); renderRecent(); paintFav(); paintNav(); var ft=$('#fsThr'); if(ft&&state.pricesReady) ft.textContent=money(freeOver()); }
 
   /* ---------- product ---------- */
   window.wkImgFail=function(im){
@@ -863,7 +866,7 @@
     $('#cartBody').innerHTML = items.length ? items.map(function(i){
       var th = (i.p.ph&&i.p.ph[0]) ? '<img src="'+esc(i.p.ph[0])+'" alt="">' : '<img class="mk" src="logo.png" alt="">';
       var e=effPrice(i.p, liveOffer());
-      var phtml = (e.now==null) ? 'اسأل عن السعر' : (e.was!=null ? '<s class="was">'+money(e.was)+'</s> '+money(e.now) : money(e.now));
+      var phtml = !state.pricesReady ? '<span class="psk"></span>' : ((e.now==null) ? 'اسأل عن السعر' : (e.was!=null ? '<s class="was">'+money(e.was)+'</s> '+money(e.now) : money(e.now)));
       return '<div class="citem">'+th
         + '<div><div class="n">'+esc(i.p.n)+'</div><div class="p">'+phtml+'</div></div>'
         + '<div class="sp"></div>'
@@ -872,7 +875,9 @@
     }).join('') : '<div class="empty"><div class="big">🛒</div>السلة فاضية<br>اختاري قطعة وابدئي</div>';
     var total = cartTotal();
     $('#checkoutArea').innerHTML = items.length ? (
-      '<div class="sum"><div class="ln"><span>إجمالي المنتجات</span><span>'+money(total)+(hasAsk?' +':'')+'</span></div>'
+      !state.pricesReady
+      ? '<div class="sum"><div class="ln"><span>جاري تحميل الأسعار…</span><span><span class="psk"></span></span></div></div><p class="reassure">بنحمّل الأسعار الحالية قبل أي حساب — استني لحظة، ومش هينفع تبعت الأوردر قبلها.</p>'
+      : ('<div class="sum"><div class="ln"><span>إجمالي المنتجات</span><span>'+money(total)+(hasAsk?' +':'')+'</span></div>'
       + (hasAsk?'<div class="ln" style="font-size:11.5px;color:#96733f">في قطع بسعرها بيتحدد على واتساب</div>':'')
       + (state.mode==='delivery'
           ? ((total>=freeOver()
@@ -891,7 +896,7 @@
       + '<label class="fld"><span>ملاحظات (اختياري)</span><textarea id="cNote" rows="2" placeholder="أي تفاصيل تحبي تضيفيها"></textarea></label>'
       + '</div>'
       + '<p class="reassure">هنراجع معاكي الطلب والتوصيل على واتساب قبل التنفيذ، فمتقلقيش من أي تفصيلة.</p>'
-      + '<div class="pbar"><button class="btn gold" id="sendOrder" style="flex:1">إتمام الطلب على واتساب</button></div>'
+      + '<div class="pbar"><button class="btn gold" id="sendOrder" style="flex:1">إتمام الطلب على واتساب</button></div>')
     ) : '';
     Object.keys(keep).forEach(function(id){ var el=document.getElementById(id); if(el) el.value=keep[id]; });
     ['cName','cPhone','cAddr','cNote'].forEach(function(id){
@@ -902,6 +907,7 @@
     if(send) send.onclick = sendOrder;
   }
   function sendOrder(){
+    if(!state.pricesReady){ toast('استني لحظة — بنحمّل الأسعار الحالية قبل أي أوردر'); return; }
     var items = cartItems(); if(!items.length) return;
     var name = ($('#cName')||{}).value || '';
     var phone = ($('#cPhone')||{}).value || '';
@@ -926,8 +932,8 @@
     L.push('----------------------');
     L.push('إجمالي المنتجات: '+money(cartTotal()));
     if(state.mode==='delivery') L.push(cartTotal()>=freeOver()
-      ? ('التوصيل: مجاني ✓ (الأوردر فوق '+money(freeOver())+')')
-      : 'التوصيل: بيتفق على واتساب حسب المكان، وتُؤكد هنا قبل تأكيد الطلب');
+      ? ('التوصيل: مجاني ✓ (الأوردر من '+money(freeOver())+' أو أكتر)')
+      : 'التوصيل: بيتفق على واتساب حسب المكان، وهنأكده معاكي قبل تنفيذ الطلب');
     L.push('الاستلام: '+(state.mode==='delivery'?'توصيل':'استلام من المحل'));
     L.push('الاسم: '+name.trim());
     L.push('الموبايل: '+phone.trim());
@@ -1156,18 +1162,30 @@
   renderSocial((window.SHOP||{}));
   function startStore(){
     var cached=load('wk_data_v1',null);
-    if(cached&&cached.products&&cached.products.length){ try{ state.data=cached; render(); paintCart(); renderSocial(cached.shop); if(window.__wkHideSplash) window.__wkHideSplash(); }catch(e){} }
-    loadData().then(function(d){ state.data = d; render(); paintCart(); renderSocial(d.shop); if(window.__wkHideSplash) window.__wkHideSplash();
+    if(cached&&cached.products&&cached.products.length){
+      try{ state.data=cached; state.pricesReady=true; render(); paintCart(); renderSocial(cached.shop); if(window.__wkHideSplash) window.__wkHideSplash(); }catch(e){}
+    }
+    loadData().then(function(d){ state.data = d; state.pricesReady=true; render(); paintCart(); renderSocial(d.shop); if(window.__wkHideSplash) window.__wkHideSplash();
         if(!new URLSearchParams(location.search).get('p')) applyHash(true);
         var pid=new URLSearchParams(location.search).get('p') || ((location.hash.match(/^#p=(.+)$/)||[])[1]||'');
         if(pid) openProduct(decodeURIComponent(pid), true);
       })
       .catch(function(){
         if(window.__wkHideSplash) window.__wkHideSplash();
-        var err='<div class="empty" style="grid-column:1/-1">مش قادر أحمّل المنتجات دلوقتي، اتأكدي من النت وجرّبي تاني<br><button type="button" class="btn gold" id="dataRetry" style="margin-top:12px">إعادة المحاولة</button></div>';
-        $('#grid').innerHTML=err;
-        var ads=$('#homeAds'); if(ads) ads.innerHTML=err.replace('id="dataRetry"','id="dataRetry2"');
-        ['dataRetry','dataRetry2'].forEach(function(id){ var b=document.getElementById(id); if(b) b.onclick=startStore; });
+        /* فشل تحديث الأسعار: لو فيه نسخة محفوظة بنكمل بيها (هي اللي معروضة أصلاً).
+           لو مفيش، بنعرض المنتجات بس من غير أي سعر لحد ما الأسعار توصل. */
+        if(state.data){ toast('مش قادرين نحدّث الأسعار دلوقتي — دي آخر أسعار وصلتنا'); return; }
+        fetchJson('data.json', 8000).then(function(d){
+          if(!validData(d)) throw 0;
+          state.data = d; state.pricesReady = false; render(); paintCart();
+          if(!new URLSearchParams(location.search).get('p')) applyHash(true);
+          toast('الأسعار لسه بتتحمّل — الأوردر مقفول لحد ما توصل');
+        }).catch(function(){
+          var err='<div class="empty" style="grid-column:1/-1">مش قادر أحمّل المنتجات دلوقتي، اتأكدي من النت وجرّبي تاني<br><button type="button" class="btn gold" id="dataRetry" style="margin-top:12px">إعادة المحاولة</button></div>';
+          $('#grid').innerHTML=err;
+          var ads=$('#homeAds'); if(ads) ads.innerHTML=err.replace('id="dataRetry"','id="dataRetry2"');
+          ['dataRetry','dataRetry2'].forEach(function(id){ var b=document.getElementById(id); if(b) b.onclick=startStore; });
+        });
       });
   }
   startStore();
