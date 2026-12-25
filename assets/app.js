@@ -28,7 +28,7 @@
     var remain=th-total, pct=Math.max(4,Math.min(100,Math.round(total/th*100)));
     return '<div class="freeship"><div class="fsl">فاضل <b>'+money(remain)+'</b> وتوصيلك يبقى مجاني</div><div class="shipbar"><i style="width:'+pct+'%"></i></div></div>';
   }
-  function deliveryNote(){ var t=state.data&&state.data.shop&&state.data.shop.deliveryNote; return t?String(t):'رسوم التوصيل على حسب المكان وبالاتفاق، وتُؤكد على واتساب قبل تأكيد الطلب'; }
+  function deliveryNote(){ var t=state.data&&state.data.shop&&state.data.shop.deliveryNote; return t?String(t):'رسوم التوصيل حسب المحافظة — وبتظهر في السلة قبل تأكيد الطلب'; }
   function effPrice(p, off){
     if(p.p!=null && p.was!=null && +p.was>p.p && (!off || !off.pct || !inOffer(p,off))) return {now:p.p, was:+p.was};
     if(!off || !off.pct || p.p==null || !inOffer(p,off)) return {now:p.p, was:null};
@@ -1118,7 +1118,7 @@
     L.push('إجمالي المنتجات: '+money(cartTotal()));
     if(state.mode==='delivery') L.push(cartTotal()>=freeOver()
       ? ('التوصيل: مجاني ✓ (الأوردر من '+money(freeOver())+' أو أكتر)')
-      : 'التوصيل: بيتفق على واتساب حسب المكان، وهنأكده معاكي قبل تنفيذ الطلب');
+      : 'التوصيل: رسوم الشحن حسب المحافظة زي ما ظاهرة في السلة');
     L.push('الاستلام: '+(state.mode==='delivery'?'توصيل':'استلام من المحل'));
     L.push('الاسم: '+name.trim());
     L.push('الموبايل: '+phone.trim());
