@@ -398,7 +398,7 @@
       return '<article class="card" data-id="'+esc(p.id)+'">'
         + '<div class="ph'+(has?'':' phx')+'">'+ph
         + ((pct>0&&state.pricesReady)?'<span class="disc-badge">خصم '+pct+'%</span>':'')
-        + (isBundle(p)?'<span class="bundle-badge">قطعتين −١٥٪</span>':'')
+        + (isBundle(p)?'<span class="bundle-badge">٢ = خصم ١٥٪</span>':'')
         + (out?'<span class="stockout">خلص حاليًا</span>':'<span class="avail">متوفر</span>')
         + '<button class="favbtn'+(isFav(p.id)?' on':'')+'" data-fav="'+esc(p.id)+'" aria-label="'+(isFav(p.id)?'إزالة من المفضلة':'إضافة للمفضلة')+'" aria-pressed="'+isFav(p.id)+'">♥</button></div>'
         + '<div class="body"><div class="nm">'+esc(p.n)+'</div>'
@@ -848,7 +848,7 @@
       + '<div class="pinfo"><h2>'+esc(p.n)+'</h2><div class="cat">'+esc(p.c)+'</div>'
       + '<div class="price">'+(p.p!=null? priceHtml(p, liveOffer(), true) : 'اسأل عن السعر')+'</div>'
       + '<div class="codline">💵 الدفع عند الاستلام · شحن مجاني فوق '+money(freeOver())+'</div>'
-      + '<div class="bundleline" id="bundleLine"'+(isBundle(p)?'':' hidden')+'>🔥 خدي قطعتين من القطعة دي وخصم ١٥٪ بيتحسب لوحده في السلة</div>'
+      + '<div class="bundleline" id="bundleLine"'+(isBundle(p)?'':' hidden')+'>خدي قطعتين واحصلي على خصم ١٥٪</div>'
       + '<p class="pdesc">'+esc(descOf(p))+'</p>'
       + (p.d?'<div class="desc">'+esc(p.d)+'</div>':'')
       + specsHtml
