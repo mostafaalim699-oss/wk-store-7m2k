@@ -422,7 +422,22 @@ function doPost(e){
     if(ib64.length>6*1024*1024) return json_({error:'big',size:ib64.length});
     var ist=ghPutFile_('img/'+inm, ib64, 'صورة '+inm);
     if(ist!=='ok') return json_({error:'gh',detail:ist});
-    return json_({ok:1,path:'img/'+inm});
+    return json_({ok:1,path:'img/'+inm, url:'https://raw.githubusercontent.com/'+SNAP_REPO+'/main/img/'+inm});
+  }
+
+  if(a==='sethook'){
+    if(b.vh) ps_().setProperty('wk_vh', String(b.vh));
+    return json_({ok:1, has:!!(ps_().getProperty('wk_vh')||'')});
+  }
+
+  if(a==='fixph'){
+    var pid=String(b.id||''), d0=rd_(), hit=null;
+    for(var i0=0;i0<(d0.products||[]).length;i0++){ if(d0.products[i0].id===pid){ hit=d0.products[i0]; break; } }
+    if(!hit) return json_({error:'notfound'});
+    hit.ph=hit.ph||[];
+    (b.add||[]).forEach(function(x){ if(hit.ph.indexOf(x)<0) hit.ph.push(x); });
+    try{ wr_(d0); }catch(eF){ return json_({error:'write',detail:String(eF)}); }
+    return json_({ok:1, id:pid, ph:hit.ph, count:(rd_().products||[]).length});
   }
 
   if(a==='recover'){
